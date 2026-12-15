@@ -53,7 +53,7 @@ function load(): State {
   }
   return { session: null, rows: seed() };
 }
-let state = load();
+const state = load();
 const save = () => store.set(KEY, JSON.stringify(state));
 const listeners = new Set<Listener>();
 const emit = (e: string) => listeners.forEach((l) => l(e, state.session));
