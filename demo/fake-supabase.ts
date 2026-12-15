@@ -129,14 +129,6 @@ const client = {
       listeners.add(cb);
       return { data: { subscription: { unsubscribe: () => listeners.delete(cb) } } };
     },
-    async signInWithOtp({ email }: { email: string }) {
-      await wait(500);
-      // Na demo não há e-mail: entra direto.
-      state.session = { user: { id: "demo-user", email, user_metadata: {} } };
-      save();
-      setTimeout(() => emit("SIGNED_IN"), 900);
-      return { data: {}, error: null };
-    },
     async signInWithOAuth() {
       await wait(400);
       // Na demo não há Google: entra direto.

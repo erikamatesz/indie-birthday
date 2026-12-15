@@ -8,12 +8,10 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
 2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários. O arquivo pode ser rodado de novo sem problema: ele só adiciona o que faltar (por exemplo, as colunas `relationship`, `gifts` e `whatsapp`) e converte dados antigos. As mudanças de banco também ficam separadas em `supabase/migrations/`.
-3. Em **Authentication > URL Configuration**:
+3. Em **Authentication > URL Configuration** (para o retorno do login com Google):
    - **Site URL**: o endereço do site na Vercel (ex.: `https://indie-birthday.vercel.app`).
    - **Redirect URLs**: adicione também `http://localhost:3000` para testar localmente.
 4. Em **Project Settings > API**, copie a URL do projeto e a *publishable key* (ou a `anon` key).
-
-> O e-mail embutido do Supabase tem limite baixo de envios por hora. Para uso real, configure um SMTP próprio em Authentication > Emails.
 
 ## 1b. Login com Google
 
@@ -24,7 +22,7 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
    - **Authorized redirect URIs**: a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
 4. Copie o **Client ID** e o **Client secret** para o Supabase, em **Authentication > Sign In / Providers > Google**, ative e salve.
 
-Contas que já entravam por link mágico com o mesmo e-mail continuam com os mesmos dados: o Supabase junta as duas formas de login.
+O app entra só com Google. Contas que antes entravam por link mágico com o mesmo e-mail continuam com os mesmos dados: o Supabase junta as duas formas de login na mesma conta.
 
 ## 2. Rodar localmente
 
