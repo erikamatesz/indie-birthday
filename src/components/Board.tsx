@@ -5,30 +5,54 @@ import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "motion/react";
 import { supabase } from "@/lib/supabase";
 import { sortByNext, type Birthday } from "@/lib/birthday";
-import { intlTag, type Dict, type Locale } from "@/lib/i18n";
+import { intlTag, type Dict, type LangPref, type Locale } from "@/lib/i18n";
 import { steps } from "@/lib/motion";
 import { MyBirthday } from "./MyBirthday";
 import type { DateValue } from "./DateFields";
-import { ThemeToggle } from "./ThemeToggle";
 import { BirthdayCard } from "./BirthdayCard";
 import { BirthdayDialog, type Draft } from "./BirthdayDialog";
 import { BirthdayDetail } from "./BirthdayDetail";
 import { PrintCalendar } from "./PrintCalendar";
-import { LangSwitch } from "./LangSwitch";
+import { Settings } from "./Settings";
+import { setLangPref, useLangPref } from "@/lib/useLocale";
+import { setTheme, useTheme, type Theme } from "@/lib/useTheme";
 import { fireConfetti } from "./Confetti";
 
-type Props = { t: Dict; locale: Locale; onLocale: (l: Locale) => void; user: User };
+type Props = { t: Dict; locale: Locale; user: User };
+type UserSettings = { lang?: LangPref; theme?: Theme };
 
+const GEAR = ["..x.x..", ".xxxxx.", "xxx.xxx", "xx...xx", "xxx.xxx", ".xxxxx.", "..x.x.."];
 const PRINTER = [".xxxxx.", ".x...x.", "xxxxxxx", "x.....x", "xxxxxxx", ".x...x.", ".xxxxx."];
 
 const COLUMNS = "id,name,day,month,year,color,relationship,gifts,whatsapp";
 
-export function Board({ t, locale, onLocale, user }: Props) {
+export function Board({ t, locale, user }: Props) {
   const [list, setList] = useState<Birthday[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const langPref = useLangPref();
+  const theme = useTheme();
+
+  // As configurações salvas na conta valem em qualquer aparelho em que a pessoa entrar.
+  useEffect(() => {
+    const saved = user.user_metadata?.settings as UserSettings | undefined;
+    if (saved?.lang) setLangPref(saved.lang);
+    if (saved?.theme) setTheme(saved.theme);
+    // Só ao entrar: depois disso, quem manda é a tela de configurações.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const saveSettings = useCallback(
+    (patch: UserSettings) => {
+      if (patch.lang) setLangPref(patch.lang);
+      if (patch.theme) setTheme(patch.theme);
+      supabase().auth.updateUser({ data: { settings: { lang: langPref, theme, ...patch } } });
+    },
+    [langPref, theme],
+  );
 
   useEffect(() => {
     supabase()
@@ -132,8 +156,19 @@ export function Board({ t, locale, onLocale, user }: Props) {
               )}
             </svg>
           </button>
-          <ThemeToggle label={t.theme} />
-          <LangSwitch locale={locale} onChange={onLocale} />
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={t.settings}
+            title={t.settings}
+            className="grid size-9 place-items-center border-[3px] border-line bg-surface hover:bg-sun hover:text-sticker-ink"
+          >
+            <svg viewBox="0 0 7 7" width={16} height={16} className="pixelated" aria-hidden="true">
+              {GEAR.flatMap((row, y) =>
+                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
+              )}
+            </svg>
+          </button>
           <button
             type="button"
             onClick={() => supabase().auth.signOut()}
@@ -198,6 +233,20 @@ export function Board({ t, locale, onLocale, user }: Props) {
           </button>
         </div>
       )}
+
+      <AnimatePresence>
+        {settingsOpen && (
+          <Settings
+            key="settings"
+            t={t}
+            lang={langPref}
+            theme={theme}
+            onLang={(lang) => saveSettings({ lang })}
+            onTheme={(th) => saveSettings({ theme: th })}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {printing && <PrintCalendar t={t} locale={locale} list={list} mine={myBirthday} onClose={() => setPrinting(false)} />}
 

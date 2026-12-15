@@ -3,13 +3,15 @@ export type Locale = (typeof locales)[number];
 
 export const intlTag: Record<Locale, string> = { pt: "pt-BR", en: "en" };
 
-export function pickLocale(cookie?: string, acceptLanguage?: string | null): Locale {
-  if (cookie === "pt" || cookie === "en") return cookie;
-  const first = (acceptLanguage ?? "").toLowerCase();
-  const pt = first.indexOf("pt");
-  const en = first.indexOf("en");
-  if (en !== -1 && (pt === -1 || en < pt)) return "en";
-  return "pt";
+export type LangPref = Locale | "auto";
+
+/** Primeiro idioma do navegador que o app fala; se nenhum, inglês. */
+export function detectLocale(languages: readonly string[]): Locale {
+  for (const l of languages) {
+    const base = l.toLowerCase().slice(0, 2);
+    if (base === "pt" || base === "en") return base;
+  }
+  return "en";
 }
 
 const pt = {
@@ -34,6 +36,14 @@ const pt = {
   happyYouSub: "Hoje é o seu dia.",
   changeDate: "Alterar minha data",
   theme: "Trocar tema",
+  settings: "Configurações",
+  language: "Idioma",
+  langAuto: "Automático",
+  langAutoHint: "Segue o idioma do navegador.",
+  themeLabel: "Tema",
+  themeLight: "Claro",
+  themeDark: "Escuro",
+  done: "Pronto",
   optional: "Opcional",
   relationship: "Relação",
   relationshipNone: "Escolher...",
@@ -118,6 +128,14 @@ const en: Dict = {
   happyYouSub: "Today is your day.",
   changeDate: "Change my date",
   theme: "Toggle theme",
+  settings: "Settings",
+  language: "Language",
+  langAuto: "Automatic",
+  langAutoHint: "Follows your browser language.",
+  themeLabel: "Theme",
+  themeLight: "Light",
+  themeDark: "Dark",
+  done: "Done",
   optional: "Optional",
   relationship: "Relationship",
   relationshipNone: "Choose...",

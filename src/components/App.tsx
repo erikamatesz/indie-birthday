@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { dictionaries } from "@/lib/i18n";
-import { syncHtmlLang, useLocale } from "@/lib/useLocale";
+import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { isConfigured, supabase } from "@/lib/supabase";
 import { LoadingScreen } from "./LoadingScreen";
 import { Login } from "./Login";
@@ -11,12 +11,11 @@ import { Board } from "./Board";
 import { Confetti } from "./Confetti";
 import { PixelWipe } from "./PixelWipe";
 import { LangSwitch } from "./LangSwitch";
-import { ThemeToggle } from "./ThemeToggle";
 
 const MIN_LOADING_MS = 1100;
 
 export function App() {
-  const [locale, changeLocale] = useLocale();
+  const locale = useLocale();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const t = dictionaries[locale];
@@ -58,14 +57,13 @@ export function App() {
       )}
       {view === "login" && (
         <>
-          <div className="fixed top-5 right-5 z-10 flex gap-3">
-            <ThemeToggle label={t.theme} />
-            <LangSwitch locale={locale} onChange={changeLocale} />
+          <div className="fixed top-5 right-5 z-10">
+            <LangSwitch locale={locale} onChange={setLangPref} />
           </div>
           <Login t={t} />
         </>
       )}
-      {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} onLocale={changeLocale} />}
+      {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} />}
     </>
   );
 }

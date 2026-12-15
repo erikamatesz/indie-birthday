@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root[data-theme="light"] {
+/* Claro é o padrão */
+:root {
   --paper: #fff8ec;
   --grid: #f1e4cc;
   --ink: #2b2340;
@@ -18,8 +19,8 @@
   color-scheme: light;
 }
 
-/* Escuro é o padrão */
-:root {
+/* Escuro: escolhido nas configurações */
+:root[data-theme="dark"] {
   --paper: #1b1530;
   --grid: #261e40;
   --ink: #fff4e0;

@@ -100,7 +100,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
           >
             {isToday ? (
               <>
-                <h1 className="font-pixel text-7xl leading-none text-sun sm:text-9xl">{t.happyYou}</h1>
+                <h1 className="font-pixel text-7xl leading-none text-sun [text-shadow:4px_4px_0_var(--shadow)] sm:text-9xl">{t.happyYou}</h1>
                 <p className="mt-2 font-pixel text-3xl sm:text-4xl">
                   {t.happyYouSub}
                   {info.turns ? ` ${t.turns(info.turns).replace(/^./, (c) => c.toUpperCase())}.` : ""}
@@ -111,7 +111,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
                 {t.countLead(info.days) && (
                   <span className="block text-3xl text-ink-soft sm:text-4xl">{t.countLead(info.days)}</span>
                 )}
-                <span className="block text-[7rem] leading-[0.85] text-sun sm:text-[10rem]">{info.days}</span>
+                <span className="block text-[7rem] leading-[0.85] text-sun [text-shadow:5px_5px_0_var(--shadow)] sm:text-[10rem]">{info.days}</span>
                 <span className="block text-3xl sm:text-5xl">{t.countTail(info.days)}</span>
               </h1>
             )}

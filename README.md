@@ -1,6 +1,6 @@
 # Indie Birthday
 
-Um caderninho de aniversários em pixel art. Next.js + Supabase, em português e inglês, escuro por padrão (com tema claro opcional).
+Um caderninho de aniversários em pixel art. Next.js + Supabase, em português e inglês (detectado pelo navegador; inglês se não for nenhum dos dois), tema claro por padrão e escuro opcional. Idioma e tema ficam nas Configurações e são salvos na conta.
 
 No primeiro acesso o app pede a data de aniversário do usuário e passa a mostrar a contagem regressiva. Essa data fica em `user_metadata.birthday` do Supabase Auth, sem tabela extra.
 

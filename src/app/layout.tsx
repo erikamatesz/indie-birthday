@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   description: "Um caderninho de aniversários em pixel art. / A tiny pixel art birthday notebook.",
 };
 
-export const viewport: Viewport = { themeColor: "#1b1530" };
+export const viewport: Viewport = { themeColor: "#fff8ec" };
 
 // Aplica o tema salvo antes da primeira pintura, sem piscar.
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${jersey.variable} ${grotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${jersey.variable} ${grotesk.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
