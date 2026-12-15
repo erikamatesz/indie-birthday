@@ -171,7 +171,7 @@ export function Board({ t, locale, onLocale, user }: Props) {
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.5, duration: 0.3, ease: steps(4) }}
-        className="px-btn fixed right-5 bottom-5 z-20 flex items-center gap-2 bg-sun px-5 py-3 text-lg font-bold text-sticker-ink sm:right-8 sm:bottom-8"
+        className="px-btn fixed right-5 bottom-5 z-20 flex items-center gap-2 bg-white px-5 py-3 text-lg font-bold text-sticker-ink sm:right-8 sm:bottom-8"
       >
         <span aria-hidden="true" className="text-2xl leading-none">
           +
