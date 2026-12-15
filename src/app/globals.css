@@ -21,6 +21,12 @@
   --bubblegum: #ff8fd0;
   --periwinkle: #8fa8ff;
   --sand: #e9c46a;
+  --lemon: #ffd60a;
+  --hotpink: #ff4fa3;
+  --cobalt: #4d96ff;
+  --emerald: #1fcb6b;
+  --violet: #a77bff;
+  --cyan: #00d1ff;
   --pink-ink: #c42a47;
   color-scheme: light;
 }
@@ -194,6 +200,12 @@ select {
   --bubblegum: #ff8fd0;
   --periwinkle: #8fa8ff;
   --sand: #e9c46a;
+  --lemon: #ffd60a;
+  --hotpink: #ff4fa3;
+  --cobalt: #4d96ff;
+  --emerald: #1fcb6b;
+  --violet: #a77bff;
+  --cyan: #00d1ff;
   color: #2b2340;
 }
 .print-root * {

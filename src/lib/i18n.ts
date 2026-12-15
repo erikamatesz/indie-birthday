@@ -101,7 +101,7 @@ const pt = {
   invalidDate: "Essa data não existe.",
   setupTitle: "Falta configurar o Supabase",
   setupText: "Crie o arquivo .env.local com as chaves do projeto. Veja o README.",
-  colors: { pink: "Rosa", sun: "Amarelo", mint: "Verde", sky: "Azul", grape: "Lilás", peach: "Pêssego", lime: "Lima", teal: "Turquesa", orange: "Laranja", bubblegum: "Chiclete", periwinkle: "Azul-lavanda", sand: "Areia" },
+  colors: { pink: "Rosa", sun: "Amarelo", mint: "Verde", sky: "Azul", grape: "Lilás", peach: "Pêssego", lime: "Lima", teal: "Turquesa", orange: "Laranja", bubblegum: "Chiclete", periwinkle: "Azul-lavanda", sand: "Areia", lemon: "Amarelo forte", hotpink: "Rosa forte", cobalt: "Azul forte", emerald: "Verde-esmeralda", violet: "Roxo", cyan: "Ciano" },
 };
 
 type Dict = typeof pt;
@@ -193,7 +193,7 @@ const en: Dict = {
   invalidDate: "That date doesn't exist.",
   setupTitle: "Supabase is not configured",
   setupText: "Create a .env.local file with your project keys. See the README.",
-  colors: { pink: "Pink", sun: "Yellow", mint: "Green", sky: "Blue", grape: "Lilac", peach: "Peach", lime: "Lime", teal: "Teal", orange: "Orange", bubblegum: "Bubblegum", periwinkle: "Periwinkle", sand: "Sand" },
+  colors: { pink: "Pink", sun: "Yellow", mint: "Green", sky: "Blue", grape: "Lilac", peach: "Peach", lime: "Lime", teal: "Teal", orange: "Orange", bubblegum: "Bubblegum", periwinkle: "Periwinkle", sand: "Sand", lemon: "Bright yellow", hotpink: "Hot pink", cobalt: "Bright blue", emerald: "Emerald", violet: "Violet", cyan: "Cyan" },
 };
 
 export const dictionaries: Record<Locale, Dict> = { pt, en };

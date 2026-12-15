@@ -1,6 +1,7 @@
 export const colorKeys = [
   "pink", "sun", "mint", "sky", "grape", "peach",
   "lime", "teal", "orange", "bubblegum", "periwinkle", "sand",
+  "lemon", "hotpink", "cobalt", "emerald", "violet", "cyan",
 ] as const;
 export type ColorKey = (typeof colorKeys)[number];
 

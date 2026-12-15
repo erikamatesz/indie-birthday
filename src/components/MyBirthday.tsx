@@ -47,7 +47,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
   }
 
   return (
-    <section aria-live="polite" className="grid items-center gap-6 py-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:py-12">
+    <section aria-live="polite" className="grid items-center gap-6 pt-1 pb-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:pt-3 sm:pb-12">
       <motion.div
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

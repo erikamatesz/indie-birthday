@@ -6,7 +6,7 @@ import { steps } from "@/lib/motion";
 
 const COLS = 10;
 const ROWS = 8;
-const COLORS = ["var(--pink)", "var(--sun)", "var(--mint)", "var(--sky)", "var(--grape)", "var(--peach)", "var(--lime)", "var(--teal)", "var(--orange)", "var(--bubblegum)", "var(--periwinkle)", "var(--sand)"];
+const COLORS = ["var(--pink)", "var(--sun)", "var(--mint)", "var(--sky)", "var(--grape)", "var(--peach)", "var(--lime)", "var(--teal)", "var(--orange)", "var(--bubblegum)", "var(--periwinkle)", "var(--sand)", "var(--lemon)", "var(--hotpink)", "var(--cobalt)", "var(--emerald)", "var(--violet)", "var(--cyan)"];
 
 /** Cobre a tela com blocos coloridos que somem em degraus. Troque `id` para tocar de novo. */
 export function PixelWipe({ id }: { id: string }) {

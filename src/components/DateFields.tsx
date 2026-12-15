@@ -44,7 +44,7 @@ export function DateFields({ t, value, onChange, monthNames }: Props) {
           placeholder={t.yearPlaceholder}
           aria-label={`${t.year} (${t.yearPlaceholder})`}
           onChange={(e) => onChange({ ...value, year: e.target.value ? +e.target.value : null })}
-          className={`${field} placeholder:text-base placeholder:text-ink-soft/70`}
+          className={`${field} placeholder:text-sm placeholder:text-ink-soft/70`}
         />
       </label>
     </div>

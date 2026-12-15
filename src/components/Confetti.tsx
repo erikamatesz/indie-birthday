@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#ff5d73", "#ffb627", "#3ddc97", "#4cc9f0", "#b794f6", "#ff9f80", "#b5e655", "#2ec4b6", "#ff8a3d", "#ff8fd0", "#8fa8ff", "#e9c46a"];
+const COLORS = ["#ff5d73", "#ffb627", "#3ddc97", "#4cc9f0", "#b794f6", "#ff9f80", "#b5e655", "#2ec4b6", "#ff8a3d", "#ff8fd0", "#8fa8ff", "#e9c46a", "#ffd60a", "#ff4fa3", "#4d96ff", "#1fcb6b", "#a77bff", "#00d1ff"];
 const SCALE = 5; // cada "pixel" do confete vale 5px na tela
 
 export function fireConfetti(amount = 90) {
