@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Indie Birthday
 
-## Getting Started
+Um caderninho de aniversários em pixel art. Next.js + Supabase, em português e inglês, com modo escuro.
 
-First, run the development server:
+## 1. Supabase
+
+1. Crie um projeto grátis em [supabase.com](https://supabase.com).
+2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários.
+3. Em **Authentication > URL Configuration**:
+   - **Site URL**: o endereço do site na Vercel (ex.: `https://indie-birthday.vercel.app`).
+   - **Redirect URLs**: adicione também `http://localhost:3000` para testar localmente.
+4. Em **Project Settings > API**, copie a URL do projeto e a *publishable key* (ou a `anon` key).
+
+> O e-mail embutido do Supabase tem limite baixo de envios por hora. Para uso real, configure um SMTP próprio em Authentication > Emails.
+
+## 2. Rodar localmente
 
 ```bash
+cp .env.example .env.local   # e preencha as duas variáveis
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 3. Deploy na Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new).
+2. Em **Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+3. Deploy. Depois, coloque a URL final em **Site URL** no Supabase (passo 1.3).
 
-## Learn More
+## Estrutura
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/components/Board.tsx`: tela principal, próximo aniversário e cartões.
+- `src/components/BirthdayDialog.tsx`: criar, editar e apagar.
+- `src/components/PixelCake.tsx`: o bolo em pixel art, desenhado a partir de um mapa de caracteres.
+- `src/lib/i18n.ts`: todos os textos em PT e EN.
+- `src/lib/birthday.ts`: cálculo do próximo aniversário (29/02 vira 28/02 em anos não bissextos).
