@@ -11,6 +11,7 @@ import { useTypewriter } from "./useTypewriter";
 export function Login({ t }: { t: Dict }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState<{ message: string; detail: string } | null>(null);
   const tagline = useTypewriter(t.tagline);
 
   async function submit(e: React.FormEvent) {
@@ -20,7 +21,22 @@ export function Login({ t }: { t: Dict }) {
       email,
       options: { emailRedirectTo: window.location.origin },
     });
-    setState(error ? "error" : "sent");
+    if (!error) return setState("sent");
+    // Mostra o motivo real em vez de uma mensagem genérica.
+    console.error("signInWithOtp", error);
+    const code = (error as { code?: string }).code ?? "";
+    const message =
+      error.status === 429 || code.startsWith("over_")
+        ? t.loginRateLimit
+        : code === "email_address_not_authorized"
+          ? t.loginNotAuthorized
+          : code === "email_provider_disabled" || code === "otp_disabled" || code === "signup_disabled"
+            ? t.loginDisabled
+            : code === "email_address_invalid" || code === "validation_failed"
+              ? t.loginInvalidEmail
+              : t.errorGeneric;
+    setError({ message, detail: [code, error.message].filter(Boolean).join(": ") });
+    setState("error");
   }
 
   return (
@@ -75,10 +91,11 @@ export function Login({ t }: { t: Dict }) {
           >
             {state === "sending" ? t.sending : t.sendLink}
           </button>
-          {state === "error" && (
-            <p role="alert" className="font-bold text-pink-ink">
-              {t.errorGeneric}
-            </p>
+          {state === "error" && error && (
+            <div role="alert" className="flex flex-col gap-1">
+              <p className="font-bold text-pink-ink">{error.message}</p>
+              {error.detail && <p className="text-xs break-words text-ink-soft">{error.detail}</p>}
+            </div>
           )}
         </form>
       )}
