@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { PixelCake } from "./PixelCake";
 import { supabase } from "@/lib/supabase";
-import type { Dict } from "@/lib/i18n";
+import type { Dict, Locale } from "@/lib/i18n";
+import { GOOGLE_CLIENT_ID } from "@/lib/google";
+import { GoogleButton } from "./GoogleButton";
 import { useTypewriter } from "./useTypewriter";
 import { LegalLinks } from "./LegalLinks";
 
@@ -19,10 +21,12 @@ function GoogleLogo() {
   );
 }
 
-export function Login({ t, oauthError }: { t: Dict; oauthError?: string | null }) {
+export function Login({ t, locale, oauthError }: { t: Dict; locale: Locale; oauthError?: string | null }) {
   const tagline = useTypewriter(t.tagline);
   const [googleError, setGoogleError] = useState<string | null>(oauthError ?? null);
   const [googleBusy, setGoogleBusy] = useState(false);
+  // Com Client ID, usa o botão oficial (mostra o domínio do app). Sem ele, ou se o script falhar, redireciona pelo Supabase.
+  const [useGsi, setUseGsi] = useState(Boolean(GOOGLE_CLIENT_ID));
 
   async function google() {
     setGoogleBusy(true);
@@ -57,15 +61,19 @@ export function Login({ t, oauthError }: { t: Dict; oauthError?: string | null }
       </div>
 
       <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          onClick={google}
-          disabled={googleBusy}
-          className="px-btn flex items-center justify-center gap-3 bg-white px-5 py-3 text-lg font-bold text-sticker-ink"
-        >
-          <GoogleLogo />
-          {t.loginGoogle}
-        </button>
+        {useGsi ? (
+          <GoogleButton t={t} locale={locale} onError={setGoogleError} onUnavailable={() => setUseGsi(false)} />
+        ) : (
+          <button
+            type="button"
+            onClick={google}
+            disabled={googleBusy}
+            className="px-btn flex items-center justify-center gap-3 bg-white px-5 py-3 text-lg font-bold text-sticker-ink"
+          >
+            <GoogleLogo />
+            {t.loginGoogle}
+          </button>
+        )}
         {googleError && (
           <div role="alert" className="flex flex-col gap-1">
             <p className="font-bold text-pink-ink">{t.loginGoogleError}</p>

@@ -14,7 +14,7 @@ await build({
   target: "es2020",
   jsx: "automatic",
   outfile: path.join(here, "dist/app.js"),
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID": '""' },
   logLevel: "warning",
   logOverride: { "unsupported-directive": "silent" },
   plugins: [

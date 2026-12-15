@@ -78,7 +78,7 @@ export function App() {
           <div className="fixed top-5 right-5 z-10">
             <LangSwitch locale={locale} onChange={setLangPref} />
           </div>
-          <Login t={t} oauthError={oauthError} />
+          <Login t={t} locale={locale} oauthError={oauthError} />
         </>
       )}
       {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} />}

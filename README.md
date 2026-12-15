@@ -21,6 +21,7 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
    - **Authorized JavaScript origins**: a URL da Vercel e `http://localhost:3000`.
    - **Authorized redirect URIs**: a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
 4. Copie o **Client ID** e o **Client secret** para o Supabase, em **Authentication > Sign In / Providers > Google**, ative e salve.
+5. Coloque o mesmo **Client ID** na variável `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (no `.env.local` e na Vercel). Com ela, o app usa o botão oficial do Google e a tela de login mostra o domínio do app em vez do `xxxx.supabase.co`. Sem ela, ou se o script do Google não carregar, o app volta para o login por redirecionamento do Supabase.
 
 O app entra só com Google. Contas que antes entravam por link mágico com o mesmo e-mail continuam com os mesmos dados: o Supabase junta as duas formas de login na mesma conta.
 
@@ -37,7 +38,7 @@ Abra http://localhost:3000.
 ## 3. Deploy na Vercel
 
 1. Importe o repositório em [vercel.com/new](https://vercel.com/new).
-2. Em **Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Opcional: `NEXT_PUBLIC_CONTACT_EMAIL`, o e-mail de contato mostrado no fim dos Termos e da Política de Privacidade.
+2. Em **Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. Opcional: `NEXT_PUBLIC_CONTACT_EMAIL`, o e-mail de contato mostrado no fim dos Termos e da Política de Privacidade.
 3. Deploy. Depois, coloque a URL final em **Site URL** no Supabase (passo 1.3).
 
 ## Termos e privacidade
