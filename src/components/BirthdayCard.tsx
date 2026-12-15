@@ -10,12 +10,14 @@ type Props = {
   t: Dict;
   monthShort: string;
   index: number;
+  big?: boolean;
   onOpen: () => void;
 };
 
-export function BirthdayCard({ b, t, monthShort, index, onOpen }: Props) {
+export function BirthdayCard({ b, t, monthShort, index, big, onOpen }: Props) {
   const rot = hashRotation(b.id);
   const when = b.days === 0 ? t.today : b.days === 1 ? t.tomorrow : t.inDays(b.days);
+  const age = b.turns ? (b.days === 0 ? t.turnsToday(b.turns) : t.turns(b.turns)) : null;
   return (
     <motion.li
       layout
@@ -28,19 +30,24 @@ export function BirthdayCard({ b, t, monthShort, index, onOpen }: Props) {
       <button
         type="button"
         onClick={onOpen}
-        className="px-box flex w-full items-stretch gap-0 text-left text-sticker-ink"
+        className="px-box flex w-full items-stretch text-left text-sticker-ink"
         style={{ background: `var(--${b.color})` }}
-        aria-label={`${b.name}, ${b.day} ${monthShort}, ${when}`}
+        aria-label={`${b.name}, ${b.day} ${monthShort}, ${when}${age ? `, ${age}` : ""}`}
       >
-        <span className="flex w-20 shrink-0 flex-col items-center justify-center border-r-[3px] border-sticker-ink bg-[#fff4e0] py-3">
-          <span className="font-pixel text-4xl leading-none">{b.day}</span>
-          <span className="font-pixel text-sm uppercase">{monthShort}</span>
+        <span
+          className={`flex shrink-0 flex-col items-center justify-center border-r-[3px] border-sticker-ink bg-white ${
+            big ? "w-28 py-5" : "w-20 py-3"
+          }`}
+        >
+          <span className={`font-bold leading-none tabular-nums ${big ? "text-5xl" : "text-3xl"}`}>{b.day}</span>
+          <span className="mt-1 text-xs font-bold tracking-wider uppercase">{monthShort}</span>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-3">
-          <span className="truncate text-xl font-bold">{b.name}</span>
-          <span className="flex flex-wrap gap-x-3 font-pixel text-sm">
-            <span className={b.days === 0 ? "blink" : undefined}>{when}</span>
-            {b.turns && <span>· {t.turns(b.turns)}</span>}
+        <span className={`flex min-w-0 flex-1 flex-col justify-center gap-1 ${big ? "px-5 py-4" : "px-4 py-3"}`}>
+          <span className={`truncate font-bold ${big ? "text-3xl" : "text-xl"}`}>{b.name}</span>
+          <span className="flex flex-wrap gap-x-2 text-sm font-medium">
+            {!big && <span>{when}</span>}
+            {!big && age && <span aria-hidden="true">·</span>}
+            {age && <span>{age}</span>}
           </span>
         </span>
       </button>

@@ -4,7 +4,7 @@ import { locales, type Locale } from "@/lib/i18n";
 
 export function LangSwitch({ locale, onChange }: { locale: Locale; onChange: (l: Locale) => void }) {
   return (
-    <div role="group" aria-label="Idioma / Language" className="flex font-pixel text-sm">
+    <div role="group" aria-label="Idioma / Language" className="flex text-xs font-bold">
       {locales.map((l) => (
         <button
           key={l}

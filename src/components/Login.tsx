@@ -27,7 +27,7 @@ export function Login({ t }: { t: Dict }) {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-5 py-10">
       <div className="flex flex-col items-start gap-5">
         <PixelCake size={140} color="grape" />
-        <h1 className="font-pixel text-5xl leading-[0.9] sm:text-6xl">
+        <h1 className="font-pixel text-7xl leading-[0.85] sm:text-8xl">
           Indie
           <br />
           <span className="text-pink-ink">Birthday</span>
@@ -48,14 +48,14 @@ export function Login({ t }: { t: Dict }) {
           className="px-box bg-mint p-5 text-sticker-ink"
           role="status"
         >
-          <p className="font-pixel text-xl">{t.linkSent}</p>
+          <p className="text-lg font-bold">{t.linkSent}</p>
           <button type="button" onClick={() => setState("idle")} className="mt-3 underline underline-offset-4">
             {t.tryAgain}
           </button>
         </motion.div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-3">
-          <label htmlFor="email" className="font-pixel text-lg">
+          <label htmlFor="email" className="font-bold">
             {t.emailLabel}
           </label>
           <input
@@ -71,12 +71,12 @@ export function Login({ t }: { t: Dict }) {
           <button
             type="submit"
             disabled={state === "sending"}
-            className="px-btn mt-2 bg-pink px-5 py-3 font-pixel text-xl text-sticker-ink"
+            className="px-btn mt-2 bg-pink px-5 py-3 text-lg font-bold text-sticker-ink"
           >
             {state === "sending" ? t.sending : t.sendLink}
           </button>
           {state === "error" && (
-            <p role="alert" className="font-pixel text-pink-ink">
+            <p role="alert" className="font-bold text-pink-ink">
               {t.errorGeneric}
             </p>
           )}

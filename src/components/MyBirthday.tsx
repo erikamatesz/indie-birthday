@@ -1,0 +1,133 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { nextInfo } from "@/lib/birthday";
+import { steps } from "@/lib/motion";
+import type { Dict } from "@/lib/i18n";
+import { PixelCake } from "./PixelCake";
+import { DateFields, isValidDate, type DateValue } from "./DateFields";
+import { fireConfetti } from "./Confetti";
+
+type Props = {
+  t: Dict;
+  value: DateValue | null;
+  monthNames: string[];
+  onSave: (v: DateValue) => Promise<boolean>;
+};
+
+/** O topo da tela: pede a data do usuário e depois conta os dias até o aniversário dele. */
+export function MyBirthday({ t, value, monthNames, onSave }: Props) {
+  const [editing, setEditing] = useState(!value);
+  const [draft, setDraft] = useState<DateValue>(value ?? { day: 1, month: 1, year: null });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const celebrated = useRef(false);
+
+  const info = value ? nextInfo({ id: "me", name: "", color: "pink", ...value }) : null;
+  const isToday = info?.days === 0;
+
+  useEffect(() => {
+    if (isToday && !celebrated.current) {
+      celebrated.current = true;
+      const id = setTimeout(() => fireConfetti(180), 700);
+      return () => clearTimeout(id);
+    }
+  }, [isToday]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!isValidDate(draft)) return setError(t.invalidDate);
+    setBusy(true);
+    setError("");
+    const ok = await onSave(draft);
+    setBusy(false);
+    if (ok) setEditing(false);
+    else setError(t.errorGeneric);
+  }
+
+  return (
+    <section aria-live="polite" className="grid items-end gap-6 py-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:py-12">
+      <motion.div
+        initial={{ y: -30, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.4, ease: steps(5) }}
+      >
+        <PixelCake size={180} color={isToday ? "pink" : "grape"} />
+      </motion.div>
+
+      {editing ? (
+        <motion.form
+          key="ask"
+          onSubmit={submit}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3, ease: steps(4) }}
+          className="flex max-w-lg flex-col gap-4"
+        >
+          <div>
+            <h1 className="font-pixel text-5xl leading-none sm:text-6xl">{t.askTitle}</h1>
+            <p className="mt-2 text-ink-soft">{t.askHint}</p>
+          </div>
+          <DateFields t={t} value={draft} onChange={setDraft} monthNames={monthNames} />
+          {error && (
+            <p role="alert" className="font-bold text-pink-ink">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-3">
+            <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
+              {busy ? t.saving : t.save}
+            </button>
+            {value && (
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                className="px-btn bg-surface px-4 py-2 text-lg font-bold text-ink"
+              >
+                {t.cancel}
+              </button>
+            )}
+          </div>
+        </motion.form>
+      ) : (
+        info && (
+          <motion.div
+            key={isToday ? "today" : "count"}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3, ease: steps(4) }}
+          >
+            {isToday ? (
+              <>
+                <h1 className="font-pixel text-7xl leading-none text-sun sm:text-9xl">{t.happyYou}</h1>
+                <p className="mt-2 font-pixel text-3xl sm:text-4xl">
+                  {t.happyYouSub}
+                  {info.turns ? ` ${t.turns(info.turns).replace(/^./, (c) => c.toUpperCase())}.` : ""}
+                </p>
+              </>
+            ) : (
+              <h1 className="font-pixel leading-none">
+                {t.countLead(info.days) && (
+                  <span className="block text-3xl text-ink-soft sm:text-4xl">{t.countLead(info.days)}</span>
+                )}
+                <span className="block text-[7rem] leading-[0.85] text-sun sm:text-[10rem]">{info.days}</span>
+                <span className="block text-3xl sm:text-5xl">{t.countTail(info.days)}</span>
+              </h1>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(value!);
+                setEditing(true);
+              }}
+              className="mt-4 text-sm font-bold text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
+              {t.changeDate}
+            </button>
+          </motion.div>
+        )
+      )}
+    </section>
+  );
+}

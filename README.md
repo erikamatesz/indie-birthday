@@ -1,6 +1,8 @@
 # Indie Birthday
 
-Um caderninho de aniversários em pixel art. Next.js + Supabase, em português e inglês, com modo escuro.
+Um caderninho de aniversários em pixel art. Next.js + Supabase, em português e inglês, escuro por padrão (com tema claro opcional).
+
+No primeiro acesso o app pede a data de aniversário do usuário e passa a mostrar a contagem regressiva. Essa data fica em `user_metadata.birthday` do Supabase Auth, sem tabela extra.
 
 ## 1. Supabase
 
@@ -31,7 +33,8 @@ Abra http://localhost:3000.
 
 ## Estrutura
 
-- `src/components/Board.tsx`: tela principal, próximo aniversário e cartões.
+- `src/components/Board.tsx`: tela principal com os aniversários de hoje e os próximos.
+- `src/components/MyBirthday.tsx`: pede a data do usuário e mostra a contagem regressiva (ou os parabéns).
 - `src/components/BirthdayDialog.tsx`: criar, editar e apagar.
 - `src/components/PixelCake.tsx`: o bolo em pixel art, desenhado a partir de um mapa de caracteres.
 - `src/lib/i18n.ts`: todos os textos em PT e EN.

@@ -1,26 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "motion/react";
 import { supabase } from "@/lib/supabase";
 import { sortByNext, type Birthday } from "@/lib/birthday";
 import { intlTag, type Dict, type Locale } from "@/lib/i18n";
 import { steps } from "@/lib/motion";
-import { PixelCake } from "./PixelCake";
+import { MyBirthday } from "./MyBirthday";
+import type { DateValue } from "./DateFields";
+import { ThemeToggle } from "./ThemeToggle";
 import { BirthdayCard } from "./BirthdayCard";
 import { BirthdayDialog, type Draft } from "./BirthdayDialog";
 import { LangSwitch } from "./LangSwitch";
 import { fireConfetti } from "./Confetti";
 
-type Props = { t: Dict; locale: Locale; onLocale: (l: Locale) => void };
+type Props = { t: Dict; locale: Locale; onLocale: (l: Locale) => void; user: User };
 
 const COLUMNS = "id,name,day,month,year,color";
 
-export function Board({ t, locale, onLocale }: Props) {
+export function Board({ t, locale, onLocale, user }: Props) {
   const [list, setList] = useState<Birthday[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const celebrated = useRef(false);
 
   useEffect(() => {
     supabase()
@@ -34,7 +36,14 @@ export function Board({ t, locale, onLocale }: Props) {
   }, []);
 
   const sorted = useMemo(() => sortByNext(list), [list]);
-  const next = sorted[0];
+  const today = sorted.filter((b) => b.days === 0);
+  const upcoming = sorted.filter((b) => b.days > 0);
+  const myBirthday = (user.user_metadata?.birthday as DateValue | undefined) ?? null;
+
+  const saveMine = useCallback(async (v: DateValue) => {
+    const { error } = await supabase().auth.updateUser({ data: { birthday: v } });
+    return !error;
+  }, []);
 
   const months = useMemo(() => {
     const long = new Intl.DateTimeFormat(intlTag[locale], { month: "long" });
@@ -44,15 +53,7 @@ export function Board({ t, locale, onLocale }: Props) {
       return { long: long.format(d), short: short.format(d).replace(".", "") };
     });
   }, [locale]);
-
-  // Se alguém faz aniversário hoje, a festa começa sozinha.
-  useEffect(() => {
-    if (loaded && next?.days === 0 && !celebrated.current) {
-      celebrated.current = true;
-      const id = setTimeout(() => fireConfetti(160), 700);
-      return () => clearTimeout(id);
-    }
-  }, [loaded, next]);
+  const monthNames = useMemo(() => months.map((m) => m.long), [months]);
 
   const save = useCallback(async (d: Draft) => {
     const row = { name: d.name, day: d.day, month: d.month, year: d.year, color: d.color };
@@ -83,75 +84,62 @@ export function Board({ t, locale, onLocale }: Props) {
     setDraft({ name: "", day: now.getDate(), month: now.getMonth() + 1, year: null, color: "pink" });
   };
 
-  const whenText = (days: number) => (days === 0 ? t.today : days === 1 ? t.tomorrow : t.inDays(days));
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 pb-28 sm:px-8">
       <header className="flex items-center justify-between gap-4 py-5">
-        <p className="font-pixel text-lg leading-none sm:text-xl">
+        <p className="font-pixel text-3xl leading-none">
           Indie <span className="text-pink-ink">Birthday</span>
         </p>
         <div className="flex items-center gap-3">
+          <ThemeToggle label={t.theme} />
           <LangSwitch locale={locale} onChange={onLocale} />
           <button
             type="button"
             onClick={() => supabase().auth.signOut()}
-            className="font-pixel text-sm underline underline-offset-4"
+            className="text-sm font-bold underline underline-offset-4"
           >
             {t.logout}
           </button>
         </div>
       </header>
 
-      <section aria-live="polite" className="grid items-end gap-6 py-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:py-12">
-        <motion.div
-          key={next?.color ?? "empty"}
-          initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, ease: steps(5) }}
-        >
-          <PixelCake size={180} color={next?.color ?? "grape"} />
-        </motion.div>
-        <div className="min-w-0">
-          {!loaded ? null : next ? (
-            <motion.div
-              key={next.id + locale}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, ease: steps(4) }}
-            >
-              <p className="font-pixel text-base uppercase text-ink-soft">{t.next}</p>
-              <h1 className="mt-1 break-words font-pixel text-5xl leading-[0.95] sm:text-7xl">
-                {next.days === 0 ? t.happy(next.name) : next.name}
-              </h1>
-              <p className="mt-3 font-pixel text-xl sm:text-2xl">
-                <span className="px-box inline-block bg-sun px-2 text-sticker-ink">{whenText(next.days)}</span>
-                {next.turns && <span className="ml-3">{t.turns(next.turns)}</span>}
-              </p>
-            </motion.div>
-          ) : (
-            <div>
-              <h1 className="font-pixel text-4xl sm:text-6xl">{t.emptyTitle}</h1>
-              <p className="mt-2 text-lg text-ink-soft">{t.emptyText}</p>
-            </div>
-          )}
-        </div>
-      </section>
+      <MyBirthday t={t} value={myBirthday} monthNames={monthNames} onSave={saveMine} />
 
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {sorted.map((b, i) => (
-            <BirthdayCard
-              key={b.id}
-              b={b}
-              t={t}
-              index={i}
-              monthShort={months[b.month - 1].short}
-              onOpen={() => setDraft({ ...b })}
-            />
-          ))}
-        </AnimatePresence>
-      </ul>
+      {loaded && list.length === 0 && (
+        <div className="py-6">
+          <h2 className="font-pixel text-4xl sm:text-5xl">{t.emptyTitle}</h2>
+          <p className="mt-1 text-ink-soft">{t.emptyText}</p>
+        </div>
+      )}
+
+      {today.length > 0 && (
+        <section className="py-6">
+          <h2 className="mb-5 flex items-center gap-3 font-pixel text-4xl sm:text-5xl">
+            <span className="inline-block size-4 shrink-0 bg-pink" aria-hidden="true" />
+            {t.todayTitle(today.length)}
+          </h2>
+          <ul className="grid gap-6 md:grid-cols-2">
+            <AnimatePresence mode="popLayout">
+              {today.map((b, i) => (
+                <BirthdayCard key={b.id} big b={b} t={t} index={i} monthShort={months[b.month - 1].short} onOpen={() => setDraft({ ...b })} />
+              ))}
+            </AnimatePresence>
+          </ul>
+        </section>
+      )}
+
+      {upcoming.length > 0 && (
+        <section className="py-6">
+          <h2 className="mb-5 font-pixel text-4xl sm:text-5xl">{t.upcoming}</h2>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {upcoming.map((b, i) => (
+                <BirthdayCard key={b.id} b={b} t={t} index={i} monthShort={months[b.month - 1].short} onOpen={() => setDraft({ ...b })} />
+              ))}
+            </AnimatePresence>
+          </ul>
+        </section>
+      )}
 
       <motion.button
         type="button"
@@ -159,7 +147,7 @@ export function Board({ t, locale, onLocale }: Props) {
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.5, duration: 0.3, ease: steps(4) }}
-        className="px-btn fixed right-5 bottom-5 z-20 flex items-center gap-2 bg-sun px-5 py-3 font-pixel text-xl text-sticker-ink sm:right-8 sm:bottom-8"
+        className="px-btn fixed right-5 bottom-5 z-20 flex items-center gap-2 bg-sun px-5 py-3 text-lg font-bold text-sticker-ink sm:right-8 sm:bottom-8"
       >
         <span aria-hidden="true" className="text-2xl leading-none">
           +
@@ -173,7 +161,7 @@ export function Board({ t, locale, onLocale }: Props) {
             key="dialog"
             t={t}
             initial={draft}
-            monthNames={months.map((m) => m.long)}
+            monthNames={monthNames}
             onSave={save}
             onDelete={draft.id ? () => remove(draft.id!) : undefined}
             onClose={close}

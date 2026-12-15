@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { colorKeys, daysInMonth, type Birthday, type ColorKey } from "@/lib/birthday";
+import { colorKeys, type Birthday, type ColorKey } from "@/lib/birthday";
+import { DateFields, isValidDate } from "./DateFields";
 import { steps } from "@/lib/motion";
 import type { Dict } from "@/lib/i18n";
 import { useTypewriter } from "./useTypewriter";
@@ -33,11 +34,9 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const maxDay = daysInMonth(d.month, d.year);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (d.day > maxDay) return setError(t.invalidDate);
+    if (!isValidDate(d)) return setError(t.invalidDate);
     setBusy(true);
     setError("");
     const ok = await onSave({ ...d, name: d.name.trim() });
@@ -75,7 +74,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         transition={{ duration: 0.25, ease: steps(4) }}
         className="px-box flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto bg-paper p-5 sm:p-6"
       >
-        <h2 id="dialog-title" className="min-h-8 font-pixel text-2xl" aria-label={initial.id ? t.editTitle : t.newTitle}>
+        <h2 id="dialog-title" className="min-h-9 font-pixel text-4xl leading-none" aria-label={initial.id ? t.editTitle : t.newTitle}>
           {title}
           <span className="blink" aria-hidden="true">
             _
@@ -83,7 +82,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         </h2>
 
         <label className="flex flex-col gap-1">
-          <span className="font-pixel">{t.name}</span>
+          <span className="text-sm font-bold">{t.name}</span>
           <input
             ref={nameRef}
             required
@@ -94,44 +93,15 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
           />
         </label>
 
-        <div className="grid grid-cols-[5rem_1fr] gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="font-pixel">{t.day}</span>
-            <select value={d.day} onChange={(e) => setD({ ...d, day: +e.target.value })} className={field}>
-              {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n} disabled={n > maxDay}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-pixel">{t.month}</span>
-            <select value={d.month} onChange={(e) => setD({ ...d, month: +e.target.value })} className={field}>
-              {monthNames.map((m, i) => (
-                <option key={m} value={i + 1}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <label className="flex flex-col gap-1">
-          <span className="font-pixel">{t.year}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1900}
-            max={new Date().getFullYear()}
-            value={d.year ?? ""}
-            onChange={(e) => setD({ ...d, year: e.target.value ? +e.target.value : null })}
-            className={field}
-          />
-        </label>
+        <DateFields
+          t={t}
+          monthNames={monthNames}
+          value={{ day: d.day, month: d.month, year: d.year }}
+          onChange={(v) => setD({ ...d, ...v })}
+        />
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-pixel">{t.color}</legend>
+          <legend className="mb-1 text-sm font-bold">{t.color}</legend>
           <div className="flex flex-wrap gap-3">
             {colorKeys.map((c: ColorKey) => (
               <label key={c} className="cursor-pointer" title={t.colors[c]}>
@@ -155,16 +125,16 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         </fieldset>
 
         {error && (
-          <p role="alert" className="font-pixel text-pink-ink">
+          <p role="alert" className="font-bold text-pink-ink">
             {error}
           </p>
         )}
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 font-pixel text-lg text-sticker-ink">
+          <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 font-bold text-lg text-sticker-ink">
             {busy ? t.saving : t.save}
           </button>
-          <button type="button" onClick={onClose} className="px-btn bg-surface px-4 py-2 font-pixel text-lg text-ink">
+          <button type="button" onClick={onClose} className="px-btn bg-surface px-4 py-2 font-bold text-lg text-ink">
             {t.cancel}
           </button>
           {onDelete && (
@@ -172,7 +142,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
               type="button"
               onClick={remove}
               disabled={busy}
-              className="ml-auto font-pixel text-lg text-pink-ink underline underline-offset-4"
+              className="ml-auto font-bold text-pink-ink underline underline-offset-4"
             >
               {confirm ? t.confirmRemove : t.remove}
             </button>

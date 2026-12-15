@@ -11,6 +11,7 @@ import { Board } from "./Board";
 import { Confetti } from "./Confetti";
 import { PixelWipe } from "./PixelWipe";
 import { LangSwitch } from "./LangSwitch";
+import { ThemeToggle } from "./ThemeToggle";
 
 const MIN_LOADING_MS = 1100;
 
@@ -51,19 +52,20 @@ export function App() {
       {view === "loading" && <LoadingScreen label={t.loading} />}
       {view === "setup" && (
         <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-5">
-          <h1 className="font-pixel text-4xl">{t.setupTitle}</h1>
+          <h1 className="font-pixel text-5xl">{t.setupTitle}</h1>
           <p className="text-lg">{t.setupText}</p>
         </main>
       )}
       {view === "login" && (
         <>
-          <div className="fixed top-5 right-5 z-10">
+          <div className="fixed top-5 right-5 z-10 flex gap-3">
+            <ThemeToggle label={t.theme} />
             <LangSwitch locale={locale} onChange={changeLocale} />
           </div>
           <Login t={t} />
         </>
       )}
-      {view === "board" && <Board key={session!.user.id} t={t} locale={locale} onLocale={changeLocale} />}
+      {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} onLocale={changeLocale} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root {
+:root[data-theme="light"] {
   --paper: #fff8ec;
   --grid: #f1e4cc;
   --ink: #2b2340;
@@ -18,18 +18,23 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1b1530;
-    --grid: #261e40;
-    --ink: #fff4e0;
-    --ink-soft: #c9bfdc;
-    --line: #fff4e0;
-    --shadow: #0c0918;
-    --surface: #241c3d;
-    --pink-ink: #ff7a8c;
-    color-scheme: dark;
-  }
+/* Escuro é o padrão */
+:root {
+  --paper: #1b1530;
+  --grid: #261e40;
+  --ink: #fff4e0;
+  --ink-soft: #c9bfdc;
+  --line: #fff4e0;
+  --shadow: #0c0918;
+  --surface: #241c3d;
+  --pink: #ff5d73;
+  --sun: #ffb627;
+  --mint: #3ddc97;
+  --sky: #4cc9f0;
+  --grape: #b794f6;
+  --peach: #ff9f80;
+  --pink-ink: #ff7a8c;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -46,7 +51,7 @@
   --color-peach: var(--peach);
   --color-pink-ink: var(--pink-ink);
   --color-sticker-ink: #2b2340;
-  --font-pixel: var(--font-pixelify);
+  --font-pixel: var(--font-jersey);
   --font-sans: var(--font-grotesk);
 }
 
