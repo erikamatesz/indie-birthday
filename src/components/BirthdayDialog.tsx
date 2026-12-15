@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
 import { colorKeys, type Birthday, type ColorKey } from "@/lib/birthday";
+import { relationshipGroups } from "@/lib/relationships";
+import { formatWhatsapp, normalizeWhatsapp } from "@/lib/whatsapp";
+import type { Dict, Locale } from "@/lib/i18n";
 import { DateFields, isValidDate } from "./DateFields";
-import { steps } from "@/lib/motion";
-import type { Dict } from "@/lib/i18n";
+import { Modal } from "./Modal";
 import { useTypewriter } from "./useTypewriter";
 
 export type Draft = Omit<Birthday, "id"> & { id?: string };
 
 type Props = {
   t: Dict;
+  locale: Locale;
   initial: Draft;
   monthNames: string[];
   onSave: (d: Draft) => Promise<boolean>;
@@ -19,27 +21,35 @@ type Props = {
   onClose: () => void;
 };
 
-export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClose }: Props) {
+const field = "px-box w-full bg-surface px-3 py-2 text-lg text-ink";
+const label = "text-sm font-bold";
+
+export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelete, onClose }: Props) {
   const [d, setD] = useState<Draft>(initial);
+  const [phone, setPhone] = useState(initial.whatsapp ? formatWhatsapp(initial.whatsapp) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
-  const title = useTypewriter(initial.id ? t.editTitle : t.newTitle);
+  const titleText = initial.id ? t.editTitle : t.newTitle;
+  const title = useTypewriter(titleText);
   const nameRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    nameRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEffect(() => nameRef.current?.focus(), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!isValidDate(d)) return setError(t.invalidDate);
+    const whatsapp = normalizeWhatsapp(phone);
+    if (whatsapp === "invalid") return setError(t.invalidWhatsapp);
     setBusy(true);
     setError("");
-    const ok = await onSave({ ...d, name: d.name.trim() });
+    const ok = await onSave({
+      ...d,
+      name: d.name.trim(),
+      gifts: d.gifts?.trim() || null,
+      relationship: d.relationship || null,
+      whatsapp,
+    });
     setBusy(false);
     if (!ok) setError(t.errorGeneric);
   }
@@ -52,29 +62,10 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
     if (!ok) setError(t.errorGeneric);
   }
 
-  const field = "px-box w-full bg-surface px-3 py-2 text-lg text-ink";
-
   return (
-    <motion.div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-[#2b2340]/60 p-0 sm:items-center sm:p-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.15, ease: steps(2) }}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <motion.form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dialog-title"
-        onSubmit={submit}
-        initial={{ y: 80, scale: 0.9 }}
-        animate={{ y: 0, scale: 1 }}
-        exit={{ y: 80, scale: 0.9 }}
-        transition={{ duration: 0.25, ease: steps(4) }}
-        className="px-box flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto bg-paper p-5 sm:p-6"
-      >
-        <h2 id="dialog-title" className="min-h-9 font-pixel text-4xl leading-none" aria-label={initial.id ? t.editTitle : t.newTitle}>
+    <Modal onClose={onClose} labelledBy="dialog-title">
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <h2 id="dialog-title" className="min-h-9 font-pixel text-4xl leading-none" aria-label={titleText}>
           {title}
           <span className="blink" aria-hidden="true">
             _
@@ -82,7 +73,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         </h2>
 
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-bold">{t.name}</span>
+          <span className={label}>{t.name}</span>
           <input
             ref={nameRef}
             required
@@ -101,7 +92,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         />
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-bold">{t.color}</legend>
+          <legend className={`mb-1 ${label}`}>{t.color}</legend>
           <div className="flex flex-wrap gap-3">
             {colorKeys.map((c: ColorKey) => (
               <label key={c} className="cursor-pointer" title={t.colors[c]}>
@@ -124,6 +115,57 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
           </div>
         </fieldset>
 
+        <div className="mt-2 flex items-center gap-3" aria-hidden="true">
+          <span className="font-pixel text-2xl text-ink-soft">{t.optional}</span>
+          <span className="h-[3px] flex-1 bg-[repeating-linear-gradient(90deg,var(--ink-soft)_0_6px,transparent_6px_12px)]" />
+        </div>
+
+        <label className="flex flex-col gap-1">
+          <span className={label}>{t.relationship}</span>
+          <select
+            value={d.relationship ?? ""}
+            onChange={(e) => setD({ ...d, relationship: e.target.value || null })}
+            className={field}
+          >
+            <option value="">{t.relationshipNone}</option>
+            {relationshipGroups.map((g) => (
+              <optgroup key={g.pt} label={g[locale]}>
+                {g.items.map((it) => (
+                  <option key={it.key} value={it.key}>
+                    {it[locale]}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className={label}>{t.gifts}</span>
+          <textarea
+            rows={3}
+            maxLength={500}
+            value={d.gifts ?? ""}
+            placeholder={t.giftsPlaceholder}
+            onChange={(e) => setD({ ...d, gifts: e.target.value })}
+            className={`${field} resize-y placeholder:text-ink-soft/70`}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className={label}>{t.whatsapp}</span>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            placeholder={t.whatsappPlaceholder}
+            onChange={(e) => setPhone(e.target.value)}
+            className={`${field} placeholder:text-ink-soft/70`}
+          />
+          <span className="text-xs text-ink-soft">{t.whatsappHint}</span>
+        </label>
+
         {error && (
           <p role="alert" className="font-bold text-pink-ink">
             {error}
@@ -131,10 +173,10 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
         )}
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 font-bold text-lg text-sticker-ink">
+          <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
             {busy ? t.saving : t.save}
           </button>
-          <button type="button" onClick={onClose} className="px-btn bg-surface px-4 py-2 font-bold text-lg text-ink">
+          <button type="button" onClick={onClose} className="px-btn bg-surface px-4 py-2 text-lg font-bold text-ink">
             {t.cancel}
           </button>
           {onDelete && (
@@ -148,7 +190,7 @@ export function BirthdayDialog({ t, initial, monthNames, onSave, onDelete, onClo
             </button>
           )}
         </div>
-      </motion.form>
-    </motion.div>
+      </form>
+    </Modal>
   );
 }

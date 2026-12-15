@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { hashRotation, type Birthday } from "@/lib/birthday";
 import { steps } from "@/lib/motion";
-import type { Dict } from "@/lib/i18n";
+import type { Dict, Locale } from "@/lib/i18n";
+import { relationshipLabel } from "@/lib/relationships";
 
 type Props = {
   b: Birthday & { days: number; turns: number | null };
@@ -11,12 +12,14 @@ type Props = {
   monthShort: string;
   index: number;
   big?: boolean;
+  locale: Locale;
   onOpen: () => void;
 };
 
-export function BirthdayCard({ b, t, monthShort, index, big, onOpen }: Props) {
+export function BirthdayCard({ b, t, monthShort, index, big, locale, onOpen }: Props) {
   const rot = hashRotation(b.id);
   const when = b.days === 0 ? t.today : b.days === 1 ? t.tomorrow : t.inDays(b.days);
+  const rel = relationshipLabel(b.relationship, locale);
   const age = b.turns ? (b.days === 0 ? t.turnsToday(b.turns) : t.turns(b.turns)) : null;
   return (
     <motion.li
@@ -32,7 +35,7 @@ export function BirthdayCard({ b, t, monthShort, index, big, onOpen }: Props) {
         onClick={onOpen}
         className="px-box flex w-full items-stretch text-left text-sticker-ink"
         style={{ background: `var(--${b.color})` }}
-        aria-label={`${b.name}, ${b.day} ${monthShort}, ${when}${age ? `, ${age}` : ""}`}
+        aria-label={`${b.name}${rel ? `, ${rel}` : ""}, ${b.day} ${monthShort}, ${when}${age ? `, ${age}` : ""}`}
       >
         <span
           className={`flex shrink-0 flex-col items-center justify-center border-r-[3px] border-sticker-ink bg-white ${
@@ -42,7 +45,8 @@ export function BirthdayCard({ b, t, monthShort, index, big, onOpen }: Props) {
           <span className={`font-bold leading-none tabular-nums ${big ? "text-5xl" : "text-3xl"}`}>{b.day}</span>
           <span className="mt-1 text-xs font-bold tracking-wider uppercase">{monthShort}</span>
         </span>
-        <span className={`flex min-w-0 flex-1 flex-col justify-center gap-1 ${big ? "px-5 py-4" : "px-4 py-3"}`}>
+        <span className={`flex min-w-0 flex-1 flex-col justify-center gap-0.5 ${big ? "px-5 py-4" : "px-4 py-3"}`}>
+          {rel && <span className="truncate text-xs font-bold tracking-wide uppercase opacity-80">{rel}</span>}
           <span className={`truncate font-bold ${big ? "text-3xl" : "text-xl"}`}>{b.name}</span>
           <span className="flex flex-wrap gap-x-2 text-sm font-medium">
             {!big && <span>{when}</span>}

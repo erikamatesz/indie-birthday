@@ -8,6 +8,9 @@ export type Birthday = {
   month: number;
   year: number | null;
   color: ColorKey;
+  relationship: string | null;
+  gifts: string | null;
+  whatsapp: string | null;
 };
 
 const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -17,13 +20,15 @@ export function daysInMonth(month: number, year?: number | null) {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
-function occurrence(b: Birthday, year: number) {
+type DayMonth = Pick<Birthday, "day" | "month" | "year">;
+
+function occurrence(b: DayMonth, year: number) {
   // 29/02 vira 28/02 em anos não bissextos.
   const day = b.month === 2 && b.day === 29 && !isLeap(year) ? 28 : b.day;
   return new Date(year, b.month - 1, day);
 }
 
-export function nextInfo(b: Birthday, now = new Date()) {
+export function nextInfo(b: DayMonth, now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let year = today.getFullYear();
   let date = occurrence(b, year);

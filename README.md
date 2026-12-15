@@ -7,7 +7,7 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 ## 1. Supabase
 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
-2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários.
+2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários. O arquivo pode ser rodado de novo sem problema: ele só adiciona o que faltar (por exemplo, as colunas `relationship`, `gifts` e `whatsapp`).
 3. Em **Authentication > URL Configuration**:
    - **Site URL**: o endereço do site na Vercel (ex.: `https://indie-birthday.vercel.app`).
    - **Redirect URLs**: adicione também `http://localhost:3000` para testar localmente.
@@ -35,7 +35,10 @@ Abra http://localhost:3000.
 
 - `src/components/Board.tsx`: tela principal com os aniversários de hoje e os próximos.
 - `src/components/MyBirthday.tsx`: pede a data do usuário e mostra a contagem regressiva (ou os parabéns).
+- `src/components/BirthdayDetail.tsx`: ficha que abre ao clicar num cartão (relação, presentes e WhatsApp).
 - `src/components/BirthdayDialog.tsx`: criar, editar e apagar.
+- `src/lib/relationships.ts`: lista de relações em PT e EN.
+- `src/lib/whatsapp.ts`: normaliza o número (adiciona 55 a números brasileiros com DDD) e monta o link `wa.me`.
 - `src/components/PixelCake.tsx`: o bolo em pixel art, desenhado a partir de um mapa de caracteres.
 - `src/lib/i18n.ts`: todos os textos em PT e EN.
 - `src/lib/birthday.ts`: cálculo do próximo aniversário (29/02 vira 28/02 em anos não bissextos).

@@ -24,7 +24,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
   const [error, setError] = useState("");
   const celebrated = useRef(false);
 
-  const info = value ? nextInfo({ id: "me", name: "", color: "pink", ...value }) : null;
+  const info = value ? nextInfo(value) : null;
   const isToday = info?.days === 0;
 
   useEffect(() => {

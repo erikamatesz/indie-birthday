@@ -12,17 +12,19 @@ import type { DateValue } from "./DateFields";
 import { ThemeToggle } from "./ThemeToggle";
 import { BirthdayCard } from "./BirthdayCard";
 import { BirthdayDialog, type Draft } from "./BirthdayDialog";
+import { BirthdayDetail } from "./BirthdayDetail";
 import { LangSwitch } from "./LangSwitch";
 import { fireConfetti } from "./Confetti";
 
 type Props = { t: Dict; locale: Locale; onLocale: (l: Locale) => void; user: User };
 
-const COLUMNS = "id,name,day,month,year,color";
+const COLUMNS = "id,name,day,month,year,color,relationship,gifts,whatsapp";
 
 export function Board({ t, locale, onLocale, user }: Props) {
   const [list, setList] = useState<Birthday[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   useEffect(() => {
     supabase()
@@ -56,7 +58,16 @@ export function Board({ t, locale, onLocale, user }: Props) {
   const monthNames = useMemo(() => months.map((m) => m.long), [months]);
 
   const save = useCallback(async (d: Draft) => {
-    const row = { name: d.name, day: d.day, month: d.month, year: d.year, color: d.color };
+    const row = {
+      name: d.name,
+      day: d.day,
+      month: d.month,
+      year: d.year,
+      color: d.color,
+      relationship: d.relationship,
+      gifts: d.gifts,
+      whatsapp: d.whatsapp,
+    };
     const db = supabase().from("birthdays");
     const { data, error } = d.id
       ? await db.update(row).eq("id", d.id).select(COLUMNS).single()
@@ -65,6 +76,7 @@ export function Board({ t, locale, onLocale, user }: Props) {
     const saved = data as Birthday;
     setList((l) => (d.id ? l.map((b) => (b.id === saved.id ? saved : b)) : [...l, saved]));
     setDraft(null);
+    if (d.id) setViewing(saved.id); // volta para a ficha depois de editar
     fireConfetti();
     return true;
   }, []);
@@ -74,14 +86,26 @@ export function Board({ t, locale, onLocale, user }: Props) {
     if (error) return false;
     setList((l) => l.filter((b) => b.id !== id));
     setDraft(null);
+    setViewing(null);
     return true;
   }, []);
 
   const close = useCallback(() => setDraft(null), []);
+  const closeView = useCallback(() => setViewing(null), []);
+  const viewed = viewing ? sorted.find((b) => b.id === viewing) : undefined;
 
   const openNew = () => {
     const now = new Date();
-    setDraft({ name: "", day: now.getDate(), month: now.getMonth() + 1, year: null, color: "pink" });
+    setDraft({
+      name: "",
+      day: now.getDate(),
+      month: now.getMonth() + 1,
+      year: null,
+      color: "pink",
+      relationship: null,
+      gifts: null,
+      whatsapp: null,
+    });
   };
 
   return (
@@ -121,7 +145,7 @@ export function Board({ t, locale, onLocale, user }: Props) {
           <ul className="grid gap-6 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
               {today.map((b, i) => (
-                <BirthdayCard key={b.id} big b={b} t={t} index={i} monthShort={months[b.month - 1].short} onOpen={() => setDraft({ ...b })} />
+                <BirthdayCard key={b.id} big b={b} t={t} locale={locale} index={i} monthShort={months[b.month - 1].short} onOpen={() => setViewing(b.id)} />
               ))}
             </AnimatePresence>
           </ul>
@@ -134,7 +158,7 @@ export function Board({ t, locale, onLocale, user }: Props) {
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {upcoming.map((b, i) => (
-                <BirthdayCard key={b.id} b={b} t={t} index={i} monthShort={months[b.month - 1].short} onOpen={() => setDraft({ ...b })} />
+                <BirthdayCard key={b.id} b={b} t={t} locale={locale} index={i} monthShort={months[b.month - 1].short} onOpen={() => setViewing(b.id)} />
               ))}
             </AnimatePresence>
           </ul>
@@ -156,10 +180,25 @@ export function Board({ t, locale, onLocale, user }: Props) {
       </motion.button>
 
       <AnimatePresence>
+        {viewed && !draft && (
+          <BirthdayDetail
+            key="detail"
+            t={t}
+            locale={locale}
+            b={viewed}
+            onClose={closeView}
+            onEdit={() => {
+              const { id, name, day, month, year, color, relationship, gifts, whatsapp } = viewed;
+              setViewing(null);
+              setDraft({ id, name, day, month, year, color, relationship, gifts, whatsapp });
+            }}
+          />
+        )}
         {draft && (
           <BirthdayDialog
             key="dialog"
             t={t}
+            locale={locale}
             initial={draft}
             monthNames={monthNames}
             onSave={save}
