@@ -5,6 +5,7 @@ import { PixelCake } from "./PixelCake";
 import { supabase } from "@/lib/supabase";
 import type { Dict } from "@/lib/i18n";
 import { useTypewriter } from "./useTypewriter";
+import { LegalLinks } from "./LegalLinks";
 
 // Logo oficial do Google, para o botão de login (uso previsto pelas diretrizes de marca do Google).
 function GoogleLogo() {
@@ -72,6 +73,8 @@ export function Login({ t, oauthError }: { t: Dict; oauthError?: string | null }
           </div>
         )}
       </div>
+
+      <LegalLinks t={t} />
     </main>
   );
 }

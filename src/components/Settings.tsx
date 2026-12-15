@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import type { Dict, LangPref } from "@/lib/i18n";
 import type { Theme } from "@/lib/useTheme";
 import { Modal } from "./Modal";
+import { LegalLinks } from "./LegalLinks";
 
 type Props = {
   t: Dict;
@@ -11,6 +13,7 @@ type Props = {
   onLang: (l: LangPref) => void;
   onTheme: (t: Theme) => void;
   onClose: () => void;
+  onDeleteAccount: () => Promise<void>;
 };
 
 type Option<V> = { value: V; label: string; lang?: string };
@@ -37,7 +40,20 @@ function Segmented<V extends string>({ name, value, options, onChange }: { name:
   );
 }
 
-export function Settings({ t, lang, theme, onLang, onTheme, onClose }: Props) {
+export function Settings({ t, lang, theme, onLang, onTheme, onClose, onDeleteAccount }: Props) {
+  const [step, setStep] = useState<"idle" | "confirm" | "busy" | "error">("idle");
+
+  async function del() {
+    if (step === "idle" || step === "error") return setStep("confirm");
+    setStep("busy");
+    try {
+      await onDeleteAccount();
+    } catch (e) {
+      console.error("delete account", e);
+      setStep("error");
+    }
+  }
+
   return (
     <Modal onClose={onClose} labelledBy="settings-title">
       <div className="flex flex-col gap-6">
@@ -73,9 +89,37 @@ export function Settings({ t, lang, theme, onLang, onTheme, onClose }: Props) {
           />
         </section>
 
-        <button type="button" onClick={onClose} className="px-btn self-start bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
-          {t.done}
-        </button>
+        <section className="flex flex-col gap-2 border-t-[3px] border-dashed border-line pt-4">
+          <h3 className="text-sm font-bold">{t.account}</h3>
+          <p className="text-sm text-ink-soft">{step === "confirm" ? t.deleteAccountConfirm : t.deleteAccountHint}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={del}
+              disabled={step === "busy"}
+              className={`px-btn px-4 py-2 font-bold ${step === "confirm" || step === "busy" ? "bg-pink-ink text-white" : "bg-surface text-pink-ink"}`}
+            >
+              {step === "busy" ? t.deleting : step === "confirm" ? t.deleteAccountYes : t.deleteAccount}
+            </button>
+            {step === "confirm" && (
+              <button type="button" onClick={() => setStep("idle")} className="px-btn bg-surface px-4 py-2 font-bold text-ink">
+                {t.cancel}
+              </button>
+            )}
+          </div>
+          {step === "error" && (
+            <p role="alert" className="text-sm font-bold text-pink-ink">
+              {t.errorGeneric}
+            </p>
+          )}
+        </section>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onClick={onClose} className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
+            {t.done}
+          </button>
+          <LegalLinks t={t} />
+        </div>
       </div>
     </Modal>
   );

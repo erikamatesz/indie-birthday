@@ -244,6 +244,11 @@ export function Board({ t, locale, user }: Props) {
             onLang={(lang) => saveSettings({ lang })}
             onTheme={(th) => saveSettings({ theme: th })}
             onClose={() => setSettingsOpen(false)}
+            onDeleteAccount={async () => {
+              const { error } = await supabase().rpc("delete_own_account");
+              if (error) throw error;
+              await supabase().auth.signOut({ scope: "local" });
+            }}
           />
         )}
       </AnimatePresence>

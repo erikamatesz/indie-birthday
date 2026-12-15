@@ -16,7 +16,7 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 ## 1b. Login com Google
 
 1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto.
-2. Em **Google Auth Platform**: preencha **Branding** (nome do app e e-mail de suporte), escolha **Audience: External** e publique o app (**Publish app**), para qualquer conta Google poder entrar.
+2. Em **Google Auth Platform**: preencha **Branding** (nome do app, e-mail de suporte, logo em `brand/logo-120.png`, página inicial `https://SEU-APP.vercel.app`, política de privacidade `https://SEU-APP.vercel.app/privacy` e termos `https://SEU-APP.vercel.app/terms`), escolha **Audience: External** e publique o app (**Publish app**), para qualquer conta Google poder entrar.
 3. Em **Clients > Create client**, tipo **Web application**:
    - **Authorized JavaScript origins**: a URL da Vercel e `http://localhost:3000`.
    - **Authorized redirect URIs**: a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
@@ -37,8 +37,13 @@ Abra http://localhost:3000.
 ## 3. Deploy na Vercel
 
 1. Importe o repositório em [vercel.com/new](https://vercel.com/new).
-2. Em **Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. Em **Environment Variables**, adicione `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Opcional: `NEXT_PUBLIC_CONTACT_EMAIL`, o e-mail de contato mostrado no fim dos Termos e da Política de Privacidade.
 3. Deploy. Depois, coloque a URL final em **Site URL** no Supabase (passo 1.3).
+
+## Termos e privacidade
+
+- `/terms`: Termos de Uso. `/privacy`: Política de Privacidade. Os textos ficam em `src/lib/legal.ts`, em português e inglês.
+- Em Configurações há **Excluir minha conta**, que chama a função `delete_own_account` do banco (migration `004_excluir_conta.sql`) e apaga a conta com todos os aniversários.
 
 ## Estrutura
 

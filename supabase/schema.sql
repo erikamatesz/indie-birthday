@@ -61,3 +61,17 @@ where relationship in (
   'friend_m', 'friend_f', 'best_friend_m', 'best_friend_f', 'cousin_m',
   'cousin_f', 'neighbor_m', 'neighbor_f', 'teacher_m', 'teacher_f'
 );
+
+-- v4: permite que a pessoa exclua a própria conta pelo app (Configurações > Excluir minha conta).
+-- Apagar o usuário em auth.users também apaga os aniversários dele (on delete cascade).
+create or replace function public.delete_own_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

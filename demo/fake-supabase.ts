@@ -156,6 +156,13 @@ const client = {
   from() {
     return new Query();
   },
+  // Na demo, "excluir conta" volta ao estado inicial.
+  async rpc() {
+    await wait(500);
+    state.rows = seed();
+    save();
+    return { data: null, error: null };
+  },
 };
 
 export const isConfigured = true;
