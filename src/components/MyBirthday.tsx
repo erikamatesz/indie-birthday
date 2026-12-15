@@ -47,7 +47,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
   }
 
   return (
-    <section aria-live="polite" className="grid items-end gap-6 py-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:py-12">
+    <section aria-live="polite" className="grid items-center gap-6 py-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:py-12">
       <motion.div
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -94,6 +94,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
         info && (
           <motion.div
             key={isToday ? "today" : "count"}
+            className="relative"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, ease: steps(4) }}
@@ -121,7 +122,7 @@ export function MyBirthday({ t, value, monthNames, onSave }: Props) {
                 setDraft(value!);
                 setEditing(true);
               }}
-              className="mt-4 text-sm font-bold text-ink-soft underline underline-offset-4 hover:text-ink"
+              className="mt-4 text-sm font-bold whitespace-nowrap text-ink-soft underline underline-offset-4 hover:text-ink sm:absolute sm:top-full sm:left-0"
             >
               {t.changeDate}
             </button>
