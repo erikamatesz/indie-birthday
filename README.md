@@ -7,7 +7,7 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 ## 1. Supabase
 
 1. Crie um projeto grátis em [supabase.com](https://supabase.com).
-2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários. O arquivo pode ser rodado de novo sem problema: ele só adiciona o que faltar (por exemplo, as colunas `relationship`, `gifts` e `whatsapp`).
+2. Abra **SQL Editor**, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e rode. Isso cria a tabela `birthdays` com RLS: cada pessoa só vê os próprios aniversários. O arquivo pode ser rodado de novo sem problema: ele só adiciona o que faltar (por exemplo, as colunas `relationship`, `gifts` e `whatsapp`) e converte dados antigos. As mudanças de banco também ficam separadas em `supabase/migrations/`.
 3. Em **Authentication > URL Configuration**:
    - **Site URL**: o endereço do site na Vercel (ex.: `https://indie-birthday.vercel.app`).
    - **Redirect URLs**: adicione também `http://localhost:3000` para testar localmente.

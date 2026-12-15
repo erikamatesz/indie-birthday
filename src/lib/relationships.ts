@@ -40,8 +40,7 @@ export const relationshipGroups: Group[] = [
       i("great_grandmother", "Bisavó", "Great-grandmother"),
       i("uncle", "Tio", "Uncle"),
       i("aunt", "Tia", "Aunt"),
-      i("cousin_m", "Primo", "Cousin (male)"),
-      i("cousin_f", "Prima", "Cousin (female)"),
+      i("cousin", "Prima / Primo", "Cousin"),
       i("nephew", "Sobrinho", "Nephew"),
       i("niece", "Sobrinha", "Niece"),
       i("godfather", "Padrinho", "Godfather"),
@@ -58,19 +57,15 @@ export const relationshipGroups: Group[] = [
     pt: "Amizade e convívio",
     en: "Friends and others",
     items: [
-      i("friend_m", "Amigo", "Friend (male)"),
-      i("friend_f", "Amiga", "Friend (female)"),
-      i("best_friend_m", "Melhor amigo", "Best friend (male)"),
-      i("best_friend_f", "Melhor amiga", "Best friend (female)"),
-      i("acquaintance", "Conhecido(a)", "Acquaintance"),
+      i("friend", "Amiga / Amigo", "Friend"),
+      i("best_friend", "Melhor amiga / Melhor amigo", "Best friend"),
+      i("acquaintance", "Conhecida / Conhecido", "Acquaintance"),
       i("coworker", "Colega de trabalho", "Coworker"),
       i("boss", "Chefe", "Boss"),
       i("classmate", "Colega de sala", "Classmate"),
-      i("neighbor_m", "Vizinho", "Neighbor (male)"),
-      i("neighbor_f", "Vizinha", "Neighbor (female)"),
-      i("teacher_m", "Professor", "Teacher (male)"),
-      i("teacher_f", "Professora", "Teacher (female)"),
-      i("student", "Aluno(a)", "Student"),
+      i("neighbor", "Vizinha / Vizinho", "Neighbor"),
+      i("teacher", "Professora / Professor", "Teacher"),
+      i("student", "Aluna / Aluno", "Student"),
       i("pet", "Pet", "Pet"),
       i("other", "Outro", "Other"),
     ],
@@ -79,7 +74,29 @@ export const relationshipGroups: Group[] = [
 
 const byKey = new Map(relationshipGroups.flatMap((g) => g.items.map((it) => [it.key, it])));
 
-export function relationshipLabel(key: string | null | undefined, locale: Locale) {
+/**
+ * Códigos antigos, de quando havia uma entrada por gênero.
+ * O SQL em supabase/schema.sql converte o banco; isto cobre dados ainda não convertidos.
+ */
+const LEGACY: Record<string, string> = {
+  friend_m: "friend",
+  friend_f: "friend",
+  best_friend_m: "best_friend",
+  best_friend_f: "best_friend",
+  cousin_m: "cousin",
+  cousin_f: "cousin",
+  neighbor_m: "neighbor",
+  neighbor_f: "neighbor",
+  teacher_m: "teacher",
+  teacher_f: "teacher",
+};
+
+export function normalizeRelationship(key: string | null | undefined): string | null {
   if (!key) return null;
-  return byKey.get(key)?.[locale] ?? null;
+  return LEGACY[key] ?? key;
+}
+
+export function relationshipLabel(key: string | null | undefined, locale: Locale) {
+  const k = normalizeRelationship(key);
+  return k ? (byKey.get(k)?.[locale] ?? null) : null;
 }

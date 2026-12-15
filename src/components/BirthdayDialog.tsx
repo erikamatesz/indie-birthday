@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { colorKeys, type Birthday, type ColorKey } from "@/lib/birthday";
-import { relationshipGroups } from "@/lib/relationships";
+import { normalizeRelationship, relationshipGroups } from "@/lib/relationships";
 import { formatWhatsapp, normalizeWhatsapp } from "@/lib/whatsapp";
 import type { Dict, Locale } from "@/lib/i18n";
 import { DateFields, isValidDate } from "./DateFields";
@@ -25,7 +25,7 @@ const field = "px-box w-full bg-surface px-3 py-2 text-lg text-ink";
 const label = "text-sm font-bold";
 
 export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelete, onClose }: Props) {
-  const [d, setD] = useState<Draft>(initial);
+  const [d, setD] = useState<Draft>({ ...initial, relationship: normalizeRelationship(initial.relationship) });
   const [phone, setPhone] = useState(initial.whatsapp ? formatWhatsapp(initial.whatsapp) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

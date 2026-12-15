@@ -34,7 +34,7 @@ const plus = (n: number) => {
 
 function seed(): Row[] {
   return [
-    { id: "s1", name: "Ana Luíza", ...plus(0), year: 1994, color: "pink", relationship: "best_friend_f", gifts: "Livros de ficção científica\nCafé especial\nPlantas pequenas", whatsapp: "5511912345678" },
+    { id: "s1", name: "Ana Luíza", ...plus(0), year: 1994, color: "pink", relationship: "best_friend", gifts: "Livros de ficção científica\nCafé especial\nPlantas pequenas", whatsapp: "5511912345678" },
     { id: "s2", name: "Téo", ...plus(3), year: 2019, color: "sun", relationship: "nephew", gifts: "Blocos de montar", whatsapp: null },
     { id: "s3", name: "João", ...plus(19), year: 1988, color: "sky", relationship: "brother", gifts: null, whatsapp: null },
     { id: "s4", name: "Dona Cida", ...plus(47), year: 1961, color: "mint", relationship: "grandmother", gifts: "Orquídea, bolo de fubá", whatsapp: "5521998765432" },
