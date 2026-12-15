@@ -13,10 +13,13 @@ import { ThemeToggle } from "./ThemeToggle";
 import { BirthdayCard } from "./BirthdayCard";
 import { BirthdayDialog, type Draft } from "./BirthdayDialog";
 import { BirthdayDetail } from "./BirthdayDetail";
+import { PrintCalendar } from "./PrintCalendar";
 import { LangSwitch } from "./LangSwitch";
 import { fireConfetti } from "./Confetti";
 
 type Props = { t: Dict; locale: Locale; onLocale: (l: Locale) => void; user: User };
+
+const PRINTER = [".xxxxx.", ".x...x.", "xxxxxxx", "x.....x", "xxxxxxx", ".x...x.", ".xxxxx."];
 
 const COLUMNS = "id,name,day,month,year,color,relationship,gifts,whatsapp";
 
@@ -25,6 +28,7 @@ export function Board({ t, locale, onLocale, user }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
 
   useEffect(() => {
     supabase()
@@ -115,6 +119,19 @@ export function Board({ t, locale, onLocale, user }: Props) {
           Indie <span className="text-pink-ink">Birthday</span>
         </p>
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setPrinting(true)}
+            aria-label={t.printOpen}
+            title={t.printOpen}
+            className="grid size-9 place-items-center border-[3px] border-line bg-surface hover:bg-sun hover:text-sticker-ink"
+          >
+            <svg viewBox="0 0 7 7" width={16} height={16} className="pixelated" aria-hidden="true">
+              {PRINTER.flatMap((row, y) =>
+                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
+              )}
+            </svg>
+          </button>
           <ThemeToggle label={t.theme} />
           <LangSwitch locale={locale} onChange={onLocale} />
           <button
@@ -164,6 +181,25 @@ export function Board({ t, locale, onLocale, user }: Props) {
           </ul>
         </section>
       )}
+
+      {list.length > 0 && (
+        <div className="py-8">
+          <button
+            type="button"
+            onClick={() => setPrinting(true)}
+            className="px-btn flex items-center gap-3 bg-surface px-5 py-3 text-lg font-bold text-ink"
+          >
+            <svg viewBox="0 0 7 7" width={18} height={18} className="pixelated" aria-hidden="true">
+              {PRINTER.flatMap((row, y) =>
+                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
+              )}
+            </svg>
+            {t.printOpen}
+          </button>
+        </div>
+      )}
+
+      {printing && <PrintCalendar t={t} locale={locale} list={list} mine={myBirthday} onClose={() => setPrinting(false)} />}
 
       <motion.button
         type="button"

@@ -144,3 +144,94 @@ select {
     transition: none;
   }
 }
+
+/* ---------- Calendário para impressão (A4) ---------- */
+.print-root {
+  --line: #2b2340;
+  --ink: #2b2340;
+  --pink: #ff5d73;
+  --sun: #ffb627;
+  --mint: #3ddc97;
+  --sky: #4cc9f0;
+  --grape: #b794f6;
+  --peach: #ff9f80;
+  color: #2b2340;
+}
+.print-root * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet {
+  width: 210mm;
+  padding: 12mm;
+  background: #fff;
+  box-sizing: border-box;
+  box-shadow: 8px 8px 0 0 #0c0918;
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+}
+.sheet-fixed {
+  height: 297mm;
+  overflow: hidden;
+}
+.pc-title {
+  font-family: var(--font-jersey), monospace;
+  line-height: 0.9;
+}
+.pc-month {
+  break-inside: avoid;
+}
+.pc-cell {
+  height: 6.2mm;
+  display: grid;
+  place-items: center;
+  font-size: 8.5pt;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+.pc-dots {
+  background-image: radial-gradient(#2b2340 0.35mm, transparent 0.4mm);
+  background-size: 2.4mm 2.4mm;
+  opacity: 0.18;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body > :not(.print-root) {
+    display: none !important;
+  }
+  :root,
+  html,
+  body {
+    color-scheme: light !important;
+    background: #fff !important;
+  }
+  .print-root {
+    position: static !important;
+    overflow: visible !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  .print-toolbar {
+    display: none !important;
+  }
+  .print-pages {
+    zoom: 1 !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+  .sheet {
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+  .sheet-fixed {
+    height: 270mm;
+  }
+}
