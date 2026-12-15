@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:demo": "node demo/build.mjs && tailwindcss -i src/app/globals.css -o demo/dist/app.css --minify && cp demo/index.html demo/dist/index.html"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
@@ -16,10 +17,12 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",

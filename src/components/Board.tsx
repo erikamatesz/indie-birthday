@@ -111,16 +111,16 @@ export function Board({ t, locale, onLocale, user }: Props) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 pb-28 sm:px-8">
       <header className="flex items-center justify-between gap-4 py-5">
-        <p className="font-pixel text-3xl leading-none">
+        <p className="font-pixel text-2xl leading-none whitespace-nowrap sm:text-3xl">
           Indie <span className="text-pink-ink">Birthday</span>
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle label={t.theme} />
           <LangSwitch locale={locale} onChange={onLocale} />
           <button
             type="button"
             onClick={() => supabase().auth.signOut()}
-            className="text-sm font-bold underline underline-offset-4"
+            className="text-sm font-bold whitespace-nowrap underline underline-offset-4"
           >
             {t.logout}
           </button>
