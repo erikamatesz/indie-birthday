@@ -28,6 +28,7 @@ export function PrintCalendar({ t, locale, list, mine, onClose }: Props) {
   const now = new Date();
   const [year, setYear] = useState(now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear());
   const [blocked, setBlocked] = useState(false);
+  const [detailed, setDetailed] = useState(true);
   const [zoom, setZoom] = useState(1);
   const wrapRef = useRef<HTMLDivElement>(null);
   const tag = intlTag[locale];
@@ -107,6 +108,26 @@ export function PrintCalendar({ t, locale, list, mine, onClose }: Props) {
     >
       <div className="print-toolbar sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b-[3px] border-[#fff4e0] bg-[#1b1530] px-4 py-3 text-[#fff4e0] sm:px-6">
         <p className="mr-auto font-pixel text-3xl leading-none">{t.printOpen}</p>
+        <div role="radiogroup" aria-label={t.printWhat} className="flex text-sm font-bold">
+          {[
+            { on: false, label: t.printSimple },
+            { on: true, label: t.printDetailed },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              role="radio"
+              aria-checked={detailed === o.on}
+              title={o.on ? t.printDetailedHint : undefined}
+              onClick={() => setDetailed(o.on)}
+              className={`-ml-[3px] border-[3px] border-[#fff4e0] px-3 py-2 first:ml-0 ${
+                detailed === o.on ? "bg-[#fff4e0] text-[#2b2340]" : "bg-[#241c3d] hover:bg-[#2f2550]"
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
         <label className="flex items-center gap-2 text-sm font-bold">
           <span className="sr-only sm:not-sr-only">{t.printYearLabel}</span>
           <select
@@ -224,7 +245,7 @@ export function PrintCalendar({ t, locale, list, mine, onClose }: Props) {
               <span className="pc-title text-[30pt] text-[#ff5d73]">{year}</span>
             </header>
 
-            <div className="mt-[6mm] columns-2 gap-[9mm]">
+            <div className={`mt-[6mm] ${detailed ? "columns-2 gap-[9mm]" : "columns-3 gap-[7mm]"}`}>
               {months.map((name, m) => {
                 const tint = MONTH_TINTS[m % MONTH_TINTS.length];
                 const entries = byMonth[m];
@@ -242,19 +263,26 @@ export function PrintCalendar({ t, locale, list, mine, onClose }: Props) {
                     ) : (
                       <ul>
                         {entries.map((e) => (
-                          <li key={e.key} className="grid grid-cols-[9mm_1fr_auto] items-start gap-x-[2mm] border-b-[0.25mm] border-dashed border-[#c9bfdc] py-[1.6mm]">
+                          <li
+                            key={e.key}
+                            className={`grid items-start border-b-[0.25mm] border-dashed border-[#c9bfdc] ${
+                              detailed ? "grid-cols-[9mm_1fr_auto] gap-x-[2mm] py-[1.6mm]" : "grid-cols-[7.5mm_1fr] items-center gap-x-[2mm] py-[1.1mm]"
+                            }`}
+                          >
                             <span
-                              className="grid h-[7mm] place-items-center border-[0.4mm] border-[#2b2340] text-[10.5pt] font-bold tabular-nums"
+                              className={`grid place-items-center border-[0.4mm] border-[#2b2340] font-bold tabular-nums ${
+                                detailed ? "h-[7mm] text-[10.5pt]" : "h-[5.8mm] text-[9.5pt]"
+                              }`}
                               style={e.me ? { background: "#2b2340", color: "#fff" } : { background: `var(--${e.color})` }}
                             >
                               {e.day}
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-[10.5pt] leading-tight font-bold">{e.name}</span>
-                              {e.rel && <span className="block text-[7pt] font-bold tracking-wide text-[#5d5374] uppercase">{e.rel}</span>}
-                              {e.gifts && <span className="mt-[0.5mm] block text-[8pt] leading-snug text-[#5d5374]">{e.gifts.replace(/\s*\n\s*/g, " · ")}</span>}
+                              <span className={`block leading-tight font-bold ${detailed ? "text-[10.5pt]" : "text-[10pt]"}`}>{e.name}</span>
+                              {detailed && e.rel && <span className="block text-[7pt] font-bold tracking-wide text-[#5d5374] uppercase">{e.rel}</span>}
+                              {detailed && e.gifts && <span className="mt-[0.5mm] block text-[8pt] leading-snug text-[#5d5374]">{e.gifts.replace(/\s*\n\s*/g, " · ")}</span>}
                             </span>
-                            <span className="pt-[0.6mm] text-[8.5pt] font-bold whitespace-nowrap">{e.age ? t.turns(e.age) : ""}</span>
+                            {detailed && <span className="pt-[0.6mm] text-[8.5pt] font-bold whitespace-nowrap">{e.age ? t.turns(e.age) : ""}</span>}
                           </li>
                         ))}
                       </ul>
