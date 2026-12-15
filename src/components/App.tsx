@@ -5,7 +5,6 @@ import type { Session } from "@supabase/supabase-js";
 import { dictionaries } from "@/lib/i18n";
 import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { isConfigured, supabase } from "@/lib/supabase";
-import { finishGoogleLogin } from "@/lib/google";
 import { LoadingScreen } from "./LoadingScreen";
 import { Login } from "./Login";
 import { Board } from "./Board";
@@ -26,46 +25,32 @@ function readOAuthError() {
 /** Tira ?code= e ?error= da barra de endereço depois que o Supabase os leu. */
 function cleanAuthParams() {
   const url = new URL(window.location.href);
-  const had = ["code", "error", "error_code", "error_description"].some((k) =>
-    url.searchParams.has(k),
-  );
-  ["code", "error", "error_code", "error_description"].forEach((k) =>
-    url.searchParams.delete(k),
-  );
-  if (had || url.hash.includes("error"))
-    window.history.replaceState(null, "", url.pathname + url.search);
+  const had = ["code", "error", "error_code", "error_description"].some((k) => url.searchParams.has(k));
+  ["code", "error", "error_code", "error_description"].forEach((k) => url.searchParams.delete(k));
+  if (had || url.hash.includes("error")) window.history.replaceState(null, "", url.pathname + url.search);
 }
 
 export function App() {
   const locale = useLocale();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [oauthError, setOauthError] = useState(readOAuthError);
+  const [oauthError] = useState(readOAuthError);
   const t = dictionaries[locale];
 
   useEffect(() => {
     const started = Date.now();
-    const finish = () =>
-      setTimeout(
-        () => setReady(true),
-        Math.max(0, MIN_LOADING_MS - (Date.now() - started)),
-      );
+    const finish = () => setTimeout(() => setReady(true), Math.max(0, MIN_LOADING_MS - (Date.now() - started)));
     if (!isConfigured) {
       const id = finish();
       return () => clearTimeout(id);
     }
     const sb = supabase();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    finishGoogleLogin()
-      .then((err) => {
-        if (err) setOauthError(err);
-        return sb.auth.getSession();
-      })
-      .then(({ data }) => {
-        setSession(data.session);
-        cleanAuthParams();
-        timer = finish();
-      });
+    sb.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      cleanAuthParams();
+      timer = finish();
+    });
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => {
       sub.subscription.unsubscribe();
@@ -75,13 +60,7 @@ export function App() {
 
   useEffect(() => syncHtmlLang(locale), [locale]);
 
-  const view = !ready
-    ? "loading"
-    : !isConfigured
-      ? "setup"
-      : session
-        ? "board"
-        : "login";
+  const view = !ready ? "loading" : !isConfigured ? "setup" : session ? "board" : "login";
 
   return (
     <>
@@ -102,14 +81,7 @@ export function App() {
           <Login t={t} locale={locale} oauthError={oauthError} />
         </>
       )}
-      {view === "board" && (
-        <Board
-          key={session!.user.id}
-          user={session!.user}
-          t={t}
-          locale={locale}
-        />
-      )}
+      {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} />}
     </>
   );
 }

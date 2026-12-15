@@ -1,92 +1,68 @@
-// Login com Google sem passar pelo domínio do Supabase.
-// O app manda a pessoa direto ao Google (OpenID Connect, response_type=id_token) e o Google
-// devolve para o próprio app; aí o token vai para o Supabase com signInWithIdToken.
-// Por isso a tela do Google mostra o domínio do app, e o botão pode ter o visual do app.
-
-import { supabase } from "./supabase";
+// Login com o botão oficial do Google (Google Identity Services).
+// O Google confirma a conta no próprio site e o app entrega o token ao Supabase,
+// então a tela do Google mostra o domínio do app, não o do Supabase.
 
 /** Client ID do Google Cloud. Sem ele, o app usa o login por redirecionamento do Supabase. */
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
-const KEY = "indie-google-login";
-const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+export type GoogleCredential = { credential: string };
 
-/** Endereço de volta; precisa estar em "Authorized redirect URIs" no Google Cloud. */
-export const googleRedirectUri = () => `${window.location.origin}/`;
+type GsiButtonOptions = {
+  type?: "standard" | "icon";
+  theme?: "outline" | "filled_blue" | "filled_black";
+  size?: "large" | "medium" | "small";
+  text?: "signin_with" | "signup_with" | "continue_with" | "signin";
+  shape?: "rectangular" | "pill" | "circle" | "square";
+  logo_alignment?: "left" | "center";
+  width?: number;
+  locale?: string;
+};
 
-function random(bytes = 24) {
-  return btoa(
-    String.fromCharCode(...crypto.getRandomValues(new Uint8Array(bytes))),
-  )
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+export type Gsi = {
+  initialize(o: {
+    client_id: string;
+    callback: (r: GoogleCredential) => void;
+    nonce?: string;
+    ux_mode?: "popup" | "redirect";
+    use_fedcm_for_button?: boolean;
+    auto_select?: boolean;
+    itp_support?: boolean;
+  }): void;
+  renderButton(el: HTMLElement, o: GsiButtonOptions): void;
+  disableAutoSelect(): void;
+};
+
+declare global {
+  interface Window {
+    google?: { accounts: { id: Gsi } };
+  }
 }
 
-async function sha256Hex(text: string) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(text),
-  );
-  return [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+const SRC = "https://accounts.google.com/gsi/client";
+let loading: Promise<Gsi> | null = null;
 
-/** Vai para a tela do Google. O nonce original fica guardado; o Google recebe o hash. */
-export async function startGoogleLogin(hl: string) {
-  const nonce = random();
-  const state = random(16);
-  sessionStorage.setItem(KEY, JSON.stringify({ nonce, state }));
-  const params = new URLSearchParams({
-    client_id: GOOGLE_CLIENT_ID,
-    redirect_uri: googleRedirectUri(),
-    response_type: "id_token",
-    response_mode: "fragment",
-    scope: "openid email profile",
-    nonce: await sha256Hex(nonce),
-    state,
-    prompt: "select_account",
-    hl,
+/** Carrega o script do Google uma vez só. */
+export function loadGsi(): Promise<Gsi> {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+  loading ??= new Promise<Gsi>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = SRC;
+    s.async = true;
+    s.onload = () => (window.google?.accounts?.id ? resolve(window.google.accounts.id) : reject(new Error("gsi")));
+    s.onerror = () => {
+      loading = null;
+      s.remove();
+      reject(new Error("Não foi possível carregar o login do Google."));
+    };
+    document.head.appendChild(s);
   });
-  const url = new URL(AUTH_URL);
-  url.search = params.toString();
-  window.location.assign(url);
+  return loading;
 }
 
-let pending: Promise<string | null> | null = null;
-
-/**
- * Na volta do Google (#id_token=...&state=...), entra no Supabase.
- * Devolve uma mensagem de erro, ou null. Roda uma vez só por carregamento.
- */
-export function finishGoogleLogin(): Promise<string | null> {
-  return (pending ??= (async () => {
-    const hash = new URLSearchParams(window.location.hash.slice(1));
-    const idToken = hash.get("id_token");
-    const error = hash.get("error");
-    if (!idToken && !error) return null;
-
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + window.location.search,
-    );
-    const saved = sessionStorage.getItem(KEY);
-    sessionStorage.removeItem(KEY);
-    if (error) return error === "access_denied" ? null : error;
-
-    const { nonce, state } = saved
-      ? (JSON.parse(saved) as { nonce: string; state: string })
-      : { nonce: "", state: "" };
-    if (!state || state !== hash.get("state")) return "invalid_state";
-
-    const res = await supabase().auth.signInWithIdToken({
-      provider: "google",
-      token: idToken!,
-      nonce,
-    });
-    if (res.error) console.error("signInWithIdToken", res.error);
-    return res.error?.message ?? null;
-  })());
+/** Nonce: o Google recebe o hash SHA-256, o Supabase recebe o valor original e confere. */
+export async function makeNonce() {
+  const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  const hashed = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return { raw, hashed };
 }

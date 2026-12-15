@@ -19,9 +19,9 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 2. Em **Google Auth Platform**: preencha **Branding** (nome do app, e-mail de suporte, logo em `brand/logo-120.png`, página inicial `https://SEU-APP.vercel.app`, política de privacidade `https://SEU-APP.vercel.app/privacy` e termos `https://SEU-APP.vercel.app/terms`), escolha **Audience: External** e publique o app (**Publish app**), para qualquer conta Google poder entrar.
 3. Em **Clients > Create client**, tipo **Web application**:
    - **Authorized JavaScript origins**: a URL da Vercel e `http://localhost:3000`.
-   - **Authorized redirect URIs**: a URL da Vercel com barra no fim (`https://SEU-APP.vercel.app/`), `http://localhost:3000/` e a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
+   - **Authorized redirect URIs**: a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
 4. Copie o **Client ID** e o **Client secret** para o Supabase, em **Authentication > Sign In / Providers > Google**, ative e salve.
-5. Coloque o mesmo **Client ID** na variável `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (no `.env.local` e na Vercel). Com ela, o botão leva direto ao Google, que devolve para o próprio app; a tela de login do Google mostra o domínio do app em vez do `xxxx.supabase.co`. Sem ela, o login passa pelo Supabase.
+5. Coloque o mesmo **Client ID** na variável `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (no `.env.local` e na Vercel). Com ela, o app usa o botão oficial do Google e a tela de login mostra o domínio do app em vez do `xxxx.supabase.co`. Sem ela, ou se o script do Google não carregar, o app volta para o login por redirecionamento do Supabase.
 
 O app entra só com Google. Contas que antes entravam por link mágico com o mesmo e-mail continuam com os mesmos dados: o Supabase junta as duas formas de login na mesma conta.
 
