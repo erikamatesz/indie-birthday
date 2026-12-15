@@ -15,6 +15,12 @@
   --sky: #4cc9f0;
   --grape: #b794f6;
   --peach: #ff9f80;
+  --lime: #b5e655;
+  --teal: #2ec4b6;
+  --orange: #ff8a3d;
+  --bubblegum: #ff8fd0;
+  --periwinkle: #8fa8ff;
+  --sand: #e9c46a;
   --pink-ink: #c42a47;
   color-scheme: light;
 }
@@ -94,6 +100,32 @@ body {
   pointer-events: none;
 }
 
+/* Botão Adicionar: adesivo branco; no escuro ganha contorno creme e sombra rosa */
+.add-btn {
+  background: #fff;
+  color: #2b2340;
+  border: 3px solid #2b2340;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+.add-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 var(--shadow);
+}
+.add-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 0 var(--shadow);
+}
+:root[data-theme="dark"] .add-btn {
+  box-shadow: 0 0 0 3px #fff4e0, 5px 5px 0 3px var(--pink);
+}
+:root[data-theme="dark"] .add-btn:hover {
+  box-shadow: 0 0 0 3px #fff4e0, 7px 7px 0 3px var(--pink);
+}
+:root[data-theme="dark"] .add-btn:active {
+  box-shadow: 0 0 0 3px #fff4e0;
+}
+
 .pixelated {
   image-rendering: pixelated;
   shape-rendering: crispEdges;
@@ -156,6 +188,12 @@ select {
   --sky: #4cc9f0;
   --grape: #b794f6;
   --peach: #ff9f80;
+  --lime: #b5e655;
+  --teal: #2ec4b6;
+  --orange: #ff8a3d;
+  --bubblegum: #ff8fd0;
+  --periwinkle: #8fa8ff;
+  --sand: #e9c46a;
   color: #2b2340;
 }
 .print-root * {

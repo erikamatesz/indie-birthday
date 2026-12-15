@@ -1,4 +1,7 @@
-export const colorKeys = ["pink", "sun", "mint", "sky", "grape", "peach"] as const;
+export const colorKeys = [
+  "pink", "sun", "mint", "sky", "grape", "peach",
+  "lime", "teal", "orange", "bubblegum", "periwinkle", "sand",
+] as const;
 export type ColorKey = (typeof colorKeys)[number];
 
 export type Birthday = {

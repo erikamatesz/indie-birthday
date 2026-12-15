@@ -250,19 +250,22 @@ export function Board({ t, locale, user }: Props) {
 
       {printing && <PrintCalendar t={t} locale={locale} list={list} mine={myBirthday} onClose={() => setPrinting(false)} />}
 
-      <motion.button
-        type="button"
-        onClick={openNew}
+      <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 0.5, duration: 0.3, ease: steps(4) }}
-        className="px-btn fixed right-5 bottom-5 z-20 flex items-center gap-2 bg-white px-5 py-3 text-lg font-bold text-sticker-ink sm:right-8 sm:bottom-8"
+        className="fixed right-5 bottom-5 z-20 sm:right-8 sm:bottom-8"
       >
-        <span aria-hidden="true" className="text-2xl leading-none">
-          +
-        </span>
-        {t.add}
-      </motion.button>
+        <button type="button" onClick={openNew} className="add-btn flex items-center gap-3 py-2.5 pr-5 pl-2.5 text-lg font-bold">
+          <span aria-hidden="true" className="grid size-8 place-items-center border-[3px] border-[#2b2340] bg-pink">
+            <svg viewBox="0 0 5 5" width={14} height={14} className="pixelated">
+              <rect x={2} y={0} width={1} height={5} fill="#2b2340" />
+              <rect x={0} y={2} width={5} height={1} fill="#2b2340" />
+            </svg>
+          </span>
+          {t.add}
+        </button>
+      </motion.div>
 
       <AnimatePresence>
         {viewed && !draft && (

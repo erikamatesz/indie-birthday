@@ -21,6 +21,7 @@ export const relationshipGroups: Group[] = [
     pt: "Família",
     en: "Family",
     items: [
+      i("family", "Família", "Family"),
       i("mother", "Mãe", "Mother"),
       i("father", "Pai", "Father"),
       i("stepmother", "Madrasta", "Stepmother"),
