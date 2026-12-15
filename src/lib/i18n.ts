@@ -17,6 +17,9 @@ export function detectLocale(languages: readonly string[]): Locale {
 const pt = {
   tagline: "Um caderninho de aniversários.",
   loading: "Carregando",
+  loginGoogle: "Entrar com Google",
+  orEmail: "ou receba um link por e-mail",
+  loginGoogleError: "Não deu para entrar com o Google.",
   emailLabel: "Seu e-mail",
   emailPlaceholder: "voce@email.com",
   sendLink: "Enviar link mágico",
@@ -113,6 +116,9 @@ type Dict = typeof pt;
 const en: Dict = {
   tagline: "A tiny birthday notebook.",
   loading: "Loading",
+  loginGoogle: "Continue with Google",
+  orEmail: "or get a link by email",
+  loginGoogleError: "Couldn't sign in with Google.",
   emailLabel: "Your email",
   emailPlaceholder: "you@email.com",
   sendLink: "Send magic link",

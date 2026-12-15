@@ -137,6 +137,14 @@ const client = {
       setTimeout(() => emit("SIGNED_IN"), 900);
       return { data: {}, error: null };
     },
+    async signInWithOAuth() {
+      await wait(400);
+      // Na demo não há Google: entra direto.
+      state.session = { user: { id: "demo-user", email: "demo@exemplo.com", user_metadata: {} } };
+      save();
+      setTimeout(() => emit("SIGNED_IN"), 300);
+      return { data: {}, error: null };
+    },
     async signOut() {
       state.session = null;
       save();

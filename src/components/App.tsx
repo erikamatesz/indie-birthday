@@ -14,10 +14,27 @@ import { LangSwitch } from "./LangSwitch";
 
 const MIN_LOADING_MS = 1100;
 
+/** Erro devolvido pelo Google/Supabase na volta do login (?error_description=...). */
+function readOAuthError() {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  return q.get("error_description") ?? h.get("error_description");
+}
+
+/** Tira ?code= e ?error= da barra de endereço depois que o Supabase os leu. */
+function cleanAuthParams() {
+  const url = new URL(window.location.href);
+  const had = ["code", "error", "error_code", "error_description"].some((k) => url.searchParams.has(k));
+  ["code", "error", "error_code", "error_description"].forEach((k) => url.searchParams.delete(k));
+  if (had || url.hash.includes("error")) window.history.replaceState(null, "", url.pathname + url.search);
+}
+
 export function App() {
   const locale = useLocale();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [oauthError] = useState(readOAuthError);
   const t = dictionaries[locale];
 
   useEffect(() => {
@@ -31,6 +48,7 @@ export function App() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     sb.auth.getSession().then(({ data }) => {
       setSession(data.session);
+      cleanAuthParams();
       timer = finish();
     });
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
@@ -60,7 +78,7 @@ export function App() {
           <div className="fixed top-5 right-5 z-10">
             <LangSwitch locale={locale} onChange={setLangPref} />
           </div>
-          <Login t={t} />
+          <Login t={t} oauthError={oauthError} />
         </>
       )}
       {view === "board" && <Board key={session!.user.id} user={session!.user} t={t} locale={locale} />}

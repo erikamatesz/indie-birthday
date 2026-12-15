@@ -15,6 +15,17 @@ No primeiro acesso o app pede a data de aniversário do usuário e passa a mostr
 
 > O e-mail embutido do Supabase tem limite baixo de envios por hora. Para uso real, configure um SMTP próprio em Authentication > Emails.
 
+## 1b. Login com Google
+
+1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto.
+2. Em **Google Auth Platform**: preencha **Branding** (nome do app e e-mail de suporte), escolha **Audience: External** e publique o app (**Publish app**), para qualquer conta Google poder entrar.
+3. Em **Clients > Create client**, tipo **Web application**:
+   - **Authorized JavaScript origins**: a URL da Vercel e `http://localhost:3000`.
+   - **Authorized redirect URIs**: a *Callback URL* que o Supabase mostra em Authentication > Sign In / Providers > Google (`https://SEU-PROJETO.supabase.co/auth/v1/callback`).
+4. Copie o **Client ID** e o **Client secret** para o Supabase, em **Authentication > Sign In / Providers > Google**, ative e salve.
+
+Contas que já entravam por link mágico com o mesmo e-mail continuam com os mesmos dados: o Supabase junta as duas formas de login.
+
 ## 2. Rodar localmente
 
 ```bash
