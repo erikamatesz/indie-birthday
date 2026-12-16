@@ -19,6 +19,7 @@ export const it: Dict = {
   happyYouSub: "Oggi è il tuo giorno!",
   youTurn: (n: number): string => (n === 1 ? "Compi 1 anno!" : `Compi ${n} anni!`),
   yourName: "Il tuo nome",
+  cakeColor: "Colore della torta",
   yourNamePlaceholder: "Nome o soprannome",
   changeDate: "Cambia la mia data",
   theme: "Cambia tema",

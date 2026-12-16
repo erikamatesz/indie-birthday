@@ -4,7 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "motion/react";
 import { supabase } from "@/lib/supabase";
-import { sortByNext, type Birthday } from "@/lib/birthday";
+import {
+  colorKeys,
+  sortByNext,
+  type Birthday,
+  type ColorKey,
+} from "@/lib/birthday";
 import type { Dict, LangPref, Locale } from "@/lib/i18n";
 import { steps } from "@/lib/motion";
 import { MyBirthday } from "./MyBirthday";
@@ -73,6 +78,7 @@ export function Board({ t, locale, user }: Props) {
     (user.user_metadata?.birthday as DateValue | undefined) ?? null;
   // Nome salvo pela pessoa; enquanto não salvar, usa o primeiro nome da conta Google. Vazio = sem nome.
   const meta = user.user_metadata ?? {};
+  const myCake: ColorKey = colorKeys.includes(meta.cake) ? meta.cake : "grape";
   const myName: string =
     typeof meta.nickname === "string"
       ? meta.nickname
@@ -80,9 +86,9 @@ export function Board({ t, locale, user }: Props) {
           .trim()
           .split(/\s+/)[0] ?? "");
 
-  const saveMine = useCallback(async (v: DateValue, nickname: string) => {
+  const saveMine = useCallback(async (v: DateValue, nickname: string, cake: ColorKey) => {
     const { error } = await supabase().auth.updateUser({
-      data: { birthday: v, nickname },
+      data: { birthday: v, nickname, cake },
     });
     return !error;
   }, []);
@@ -182,6 +188,7 @@ export function Board({ t, locale, user }: Props) {
         t={t}
         value={myBirthday}
         name={myName}
+        cake={myCake}
         monthNames={monthNames}
         onSave={saveMine}
       />

@@ -38,7 +38,11 @@ export function GoogleButton({ t, locale, onError, onUnavailable }: Props) {
           itp_support: true,
           callback: async ({ credential }) => {
             setBusy(true);
-            const { error } = await supabase().auth.signInWithIdToken({ provider: "google", token: credential, nonce: nonce.raw });
+            const { error } = await supabase().auth.signInWithIdToken({
+              provider: "google",
+              token: credential,
+              nonce: nonce.raw,
+            });
             // Com sucesso, o App troca de tela sozinho (onAuthStateChange).
             if (error) {
               console.error("signInWithIdToken", error);
@@ -55,7 +59,10 @@ export function GoogleButton({ t, locale, onError, onUnavailable }: Props) {
           text: "continue_with",
           shape: "rectangular",
           logo_alignment: "center",
-          width: Math.min(400, Math.max(200, Math.floor(slot.current.clientWidth))),
+          width: Math.min(
+            400,
+            Math.max(200, Math.floor(slot.current.clientWidth)),
+          ),
           locale: intlTag[locale],
         });
         setReady(true);
@@ -71,9 +78,15 @@ export function GoogleButton({ t, locale, onError, onUnavailable }: Props) {
 
   return (
     <div className="relative">
-      <div ref={slot} className={`flex min-h-11 w-full justify-center ${busy ? "invisible" : ""}`} />
+      <div
+        ref={slot}
+        className={`flex min-h-11 w-full justify-center ${busy ? "invisible" : ""}`}
+      />
       {(!ready || busy) && (
-        <p className="absolute inset-0 flex items-center justify-center font-bold text-ink-soft" aria-live="polite">
+        <p
+          className="absolute inset-0 flex items-center justify-center font-bold text-ink-soft"
+          aria-live="polite"
+        >
           {busy ? t.signingIn : `${t.loading}...`}
         </p>
       )}

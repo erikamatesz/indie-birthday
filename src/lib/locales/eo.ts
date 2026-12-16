@@ -19,6 +19,7 @@ export const eo: Dict = {
   happyYouSub: "Hodiaŭ estas via tago!",
   youTurn: (n: number): string => `Vi fariĝas ${n}-jara!`,
   yourName: "Via nomo",
+  cakeColor: "Koloro de la kuko",
   yourNamePlaceholder: "Nomo aŭ kromnomo",
   changeDate: "Ŝanĝi mian daton",
   theme: "Ŝanĝi etoson",

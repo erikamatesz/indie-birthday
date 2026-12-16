@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { nextInfo } from "@/lib/birthday";
+import { nextInfo, type ColorKey } from "@/lib/birthday";
+import { ColorSwatches } from "./ColorSwatches";
 import { steps } from "@/lib/motion";
 import type { Dict } from "@/lib/i18n";
 import { PixelCake } from "./PixelCake";
@@ -14,17 +15,27 @@ type Props = {
   value: DateValue | null;
   /** Como a pessoa quer ser chamada; vazio, a contagem aparece sem nome. */
   name: string;
+  /** Cor do bolinho do topo. */
+  cake: ColorKey;
   monthNames: string[];
-  onSave: (v: DateValue, name: string) => Promise<boolean>;
+  onSave: (v: DateValue, name: string, cake: ColorKey) => Promise<boolean>;
 };
 
 /** O topo da tela: pede a data do usuário e depois conta os dias até o aniversário dele. */
-export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
+export function MyBirthday({
+  t,
+  value,
+  name,
+  cake,
+  monthNames,
+  onSave,
+}: Props) {
   const [editing, setEditing] = useState(!value);
   const [draft, setDraft] = useState<DateValue>(
     value ?? { day: 1, month: 1, year: null },
   );
   const [nameDraft, setNameDraft] = useState(name);
+  const [cakeDraft, setCakeDraft] = useState<ColorKey>(cake);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const celebrated = useRef(false);
@@ -45,7 +56,7 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
     if (!isValidDate(draft)) return setError(t.invalidDate);
     setBusy(true);
     setError("");
-    const ok = await onSave(draft, nameDraft.trim().slice(0, 40));
+    const ok = await onSave(draft, nameDraft.trim().slice(0, 40), cakeDraft);
     setBusy(false);
     if (ok) setEditing(false);
     else setError(t.errorGeneric);
@@ -61,7 +72,7 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: steps(5) }}
       >
-        <PixelCake size={180} color={isToday ? "pink" : "grape"} />
+        <PixelCake size={180} color={editing ? cakeDraft : cake} />
       </motion.div>
 
       {editing ? (
@@ -102,6 +113,15 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
             onChange={setDraft}
             monthNames={monthNames}
           />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm font-bold">{t.cakeColor}</legend>
+            <ColorSwatches
+              t={t}
+              name="cake"
+              value={cakeDraft}
+              onChange={setCakeDraft}
+            />
+          </fieldset>
           {error && (
             <p role="alert" className="font-bold text-pink-ink">
               {error}
@@ -142,7 +162,12 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
                 </h1>
                 <p className="mt-2 font-pixel text-[1.6rem] leading-tight sm:text-4xl">
                   <span className="whitespace-nowrap">{t.happyYouSub}</span>
-                  {info.turns ? <span className="whitespace-nowrap text-pink-ink"> {t.youTurn(info.turns)}</span> : null}
+                  {info.turns ? (
+                    <span className="whitespace-nowrap text-pink-ink">
+                      {" "}
+                      {t.youTurn(info.turns)}
+                    </span>
+                  ) : null}
                 </p>
               </>
             ) : (
@@ -165,6 +190,7 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
               onClick={() => {
                 setDraft(value!);
                 setNameDraft(name);
+                setCakeDraft(cake);
                 setEditing(true);
               }}
               className="mt-4 text-sm font-bold whitespace-nowrap text-ink-soft underline underline-offset-4 hover:text-ink sm:absolute sm:top-full sm:left-0"

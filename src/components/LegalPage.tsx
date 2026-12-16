@@ -25,16 +25,26 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-8 px-5 py-8 sm:py-12">
       <header className="flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3 font-bold hover:text-pink-ink">
+        <Link
+          href="/"
+          className="flex items-center gap-3 font-bold hover:text-pink-ink"
+        >
           <PixelCake size={44} color="grape" />
-          <span className="font-pixel text-3xl leading-none">Indie Birthday</span>
+          <span className="font-pixel text-3xl leading-none">
+            Indie Birthday
+          </span>
         </Link>
         <LangSwitch locale={locale} onChange={setLangPref} />
       </header>
 
-      <article lang={intlTag[docLocale]} className="px-box flex flex-col gap-6 bg-surface p-5 sm:p-8">
+      <article
+        lang={intlTag[docLocale]}
+        className="px-box flex flex-col gap-6 bg-surface p-5 sm:p-8"
+      >
         <div className="flex flex-col gap-2">
-          <h1 className="font-pixel text-5xl leading-none sm:text-6xl">{d.title}</h1>
+          <h1 className="font-pixel text-5xl leading-none sm:text-6xl">
+            {d.title}
+          </h1>
           <p className="text-sm text-ink-soft">
             {t.legalUpdated} {formatFullDate(locale, LEGAL_DATE, true)}
           </p>
@@ -47,7 +57,10 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
               <ul className="flex flex-col gap-1.5">
                 {b.list.map((li) => (
                   <li key={li} className="flex gap-2 leading-relaxed">
-                    <span aria-hidden="true" className="mt-[0.55em] size-2 shrink-0 bg-pink-ink" />
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.55em] size-2 shrink-0 bg-pink-ink"
+                    />
                     <span>{li}</span>
                   </li>
                 ))}
@@ -63,7 +76,10 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         {CONTACT_EMAIL && (
           <p className="border-t-[3px] border-dashed border-line pt-4">
             {t.legalContact}{" "}
-            <a className="font-bold text-pink-ink underline" href={`mailto:${CONTACT_EMAIL}`}>
+            <a
+              className="font-bold text-pink-ink underline"
+              href={`mailto:${CONTACT_EMAIL}`}
+            >
               {CONTACT_EMAIL}
             </a>
           </p>

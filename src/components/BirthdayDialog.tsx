@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { colorKeys, type Birthday, type ColorKey } from "@/lib/birthday";
+import type { Birthday } from "@/lib/birthday";
+import { ColorSwatches } from "./ColorSwatches";
 import { normalizeRelationship } from "@/lib/relationships";
 import { RelationshipField } from "./RelationshipField";
 import { formatWhatsapp, normalizeWhatsapp } from "@/lib/whatsapp";
@@ -25,9 +26,22 @@ type Props = {
 const field = "px-box w-full bg-surface px-3 py-2 text-lg text-ink";
 const label = "text-sm font-bold";
 
-export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelete, onClose }: Props) {
-  const [d, setD] = useState<Draft>({ ...initial, relationship: normalizeRelationship(initial.relationship) });
-  const [phone, setPhone] = useState(initial.whatsapp ? formatWhatsapp(initial.whatsapp) : "");
+export function BirthdayDialog({
+  t,
+  locale,
+  initial,
+  monthNames,
+  onSave,
+  onDelete,
+  onClose,
+}: Props) {
+  const [d, setD] = useState<Draft>({
+    ...initial,
+    relationship: normalizeRelationship(initial.relationship),
+  });
+  const [phone, setPhone] = useState(
+    initial.whatsapp ? formatWhatsapp(initial.whatsapp) : "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -66,7 +80,11 @@ export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelet
   return (
     <Modal onClose={onClose} labelledBy="dialog-title">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <h2 id="dialog-title" className="min-h-9 font-pixel text-4xl leading-none" aria-label={titleText}>
+        <h2
+          id="dialog-title"
+          className="min-h-9 font-pixel text-4xl leading-none"
+          aria-label={titleText}
+        >
           {title}
           <span className="blink" aria-hidden="true">
             _
@@ -94,30 +112,18 @@ export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelet
 
         <fieldset className="flex flex-col gap-2">
           <legend className={`mb-1 ${label}`}>{t.color}</legend>
-          <div className="flex flex-wrap gap-3">
-            {colorKeys.map((c: ColorKey) => (
-              <label key={c} className="cursor-pointer" title={t.colors[c]}>
-                <input
-                  type="radio"
-                  name="color"
-                  value={c}
-                  checked={d.color === c}
-                  onChange={() => setD({ ...d, color: c })}
-                  className="peer sr-only"
-                />
-                <span className="sr-only">{t.colors[c]}</span>
-                <span
-                  aria-hidden="true"
-                  className="block size-10 border-[3px] border-line transition-transform peer-checked:-translate-y-1 peer-checked:shadow-[4px_4px_0_0_var(--shadow)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-dashed peer-focus-visible:outline-pink"
-                  style={{ background: `var(--${c})` }}
-                />
-              </label>
-            ))}
-          </div>
+          <ColorSwatches
+            t={t}
+            name="color"
+            value={d.color}
+            onChange={(color) => setD({ ...d, color })}
+          />
         </fieldset>
 
         <div className="mt-2 flex items-center gap-3" aria-hidden="true">
-          <span className="font-pixel text-2xl text-ink-soft">{t.optional}</span>
+          <span className="font-pixel text-2xl text-ink-soft">
+            {t.optional}
+          </span>
           <span className="h-[3px] flex-1 bg-[repeating-linear-gradient(90deg,var(--ink-soft)_0_6px,transparent_6px_12px)]" />
         </div>
 
@@ -125,7 +131,13 @@ export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelet
           <label htmlFor="relationship" className={label}>
             {t.relationship}
           </label>
-          <RelationshipField id="relationship" t={t} locale={locale} value={d.relationship} onChange={(relationship) => setD({ ...d, relationship })} />
+          <RelationshipField
+            id="relationship"
+            t={t}
+            locale={locale}
+            value={d.relationship}
+            onChange={(relationship) => setD({ ...d, relationship })}
+          />
         </div>
 
         <label className="flex flex-col gap-1">
@@ -161,10 +173,18 @@ export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelet
         )}
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy} className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
+          <button
+            type="submit"
+            disabled={busy}
+            className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink"
+          >
             {busy ? t.saving : t.save}
           </button>
-          <button type="button" onClick={onClose} className="px-btn bg-surface px-4 py-2 text-lg font-bold text-ink">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-btn bg-surface px-4 py-2 text-lg font-bold text-ink"
+          >
             {t.cancel}
           </button>
           {onDelete && (

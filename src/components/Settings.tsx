@@ -110,11 +110,11 @@ export function Settings({
                   aria-checked={on}
                   lang={l === "auto" ? undefined : intlTag[l]}
                   onClick={() => onLang(l)}
-                  className={`flex items-center gap-2 border-[3px] border-line px-3 py-2 text-left ${
+                  className={`flex items-center justify-center gap-2 border-[3px] border-line px-3 py-2 text-center ${
                     l === "auto" ? "col-span-2 sm:col-span-3" : ""
                   } ${on ? "bg-ink text-paper" : "bg-surface text-ink hover:bg-sun hover:text-sticker-ink"}`}
                 >
-                  <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="flex min-w-0 flex-col items-center leading-tight">
                     <span className="font-bold">
                       {l === "auto" ? t.langAuto : localeNames[l]}
                     </span>

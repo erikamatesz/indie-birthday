@@ -19,6 +19,7 @@ export const de: Dict = {
   happyYouSub: "Heute ist dein Tag!",
   youTurn: (n: number): string => `Du wirst heute ${n}!`,
   yourName: "Dein Name",
+  cakeColor: "Kuchenfarbe",
   yourNamePlaceholder: "Name oder Spitzname",
   changeDate: "Mein Datum ändern",
   theme: "Design wechseln",

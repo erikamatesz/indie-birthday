@@ -4,7 +4,11 @@ import { useEffect } from "react";
 import { motion } from "motion/react";
 import { steps } from "@/lib/motion";
 
-type Props = { onClose: () => void; labelledBy: string; children: React.ReactNode };
+type Props = {
+  onClose: () => void;
+  labelledBy: string;
+  children: React.ReactNode;
+};
 
 /** Janela em pixel: sobe do rodapé no celular, aparece no centro no desktop. */
 export function Modal({ onClose, labelledBy, children }: Props) {
