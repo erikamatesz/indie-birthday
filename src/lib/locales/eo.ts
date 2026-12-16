@@ -31,6 +31,7 @@ export const eo: Dict = {
   themeLight: "Hela",
   themeDark: "Malhela",
   done: "Preta",
+  about: "Pri",
   terms: "Uzkondiĉoj",
   privacy: "Privateco",
   legalBack: "Reen",

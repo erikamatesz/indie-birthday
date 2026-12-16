@@ -7,7 +7,7 @@ import { legalEo } from "./legal-texts/eo";
 
 
 export type LegalDoc = "terms" | "privacy";
-export type Block = { h: string; p?: string[]; list?: string[] };
+export type Block = { h?: string; p?: string[]; list?: string[] };
 export type Doc = { title: string; intro: string; blocks: Block[] };
 
 export const LEGAL_DATE = new Date(Date.UTC(2026, 11, 16));

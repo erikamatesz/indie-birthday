@@ -3,17 +3,36 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { dictionaries, intlTag } from "@/lib/i18n";
-import { CONTACT_EMAIL, LEGAL, LEGAL_DATE, type LegalDoc } from "@/lib/legal";
+import {
+  CONTACT_EMAIL,
+  LEGAL,
+  LEGAL_DATE,
+  type Doc,
+  type LegalDoc,
+} from "@/lib/legal";
+import { ABOUT } from "@/content/about";
 import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { LangSwitch } from "./LangSwitch";
 import { formatFullDate } from "@/lib/dates";
 import { PixelCake } from "./PixelCake";
 
-export function LegalPage({ doc }: { doc: LegalDoc }) {
+export type TextDoc = LegalDoc | "about";
+
+export function LegalPage({ doc }: { doc: TextDoc }) {
   const locale = useLocale();
   const t = dictionaries[locale];
-  const d = LEGAL[doc][locale];
-  const other: LegalDoc = doc === "terms" ? "privacy" : "terms";
+  const d: Doc =
+    doc === "about"
+      ? {
+          title: t.about,
+          intro: "",
+          blocks: [],
+          ...(ABOUT[locale] ?? ABOUT.pt ?? ABOUT.en),
+        }
+      : LEGAL[doc][locale];
+  const others = (["about", "terms", "privacy"] as const).filter(
+    (x) => x !== doc,
+  );
 
   useEffect(() => {
     syncHtmlLang(locale);
@@ -43,14 +62,16 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
           <h1 className="font-pixel text-5xl leading-none hyphens-auto [overflow-wrap:anywhere] sm:text-6xl">
             {d.title}
           </h1>
-          <p className="text-sm text-ink-soft">
-            {t.legalUpdated} {formatFullDate(locale, LEGAL_DATE, true)}
-          </p>
+          {doc !== "about" && (
+            <p className="text-sm text-ink-soft">
+              {t.legalUpdated} {formatFullDate(locale, LEGAL_DATE, true)}
+            </p>
+          )}
         </div>
-        <p className="text-lg">{d.intro}</p>
-        {d.blocks.map((b) => (
-          <section key={b.h} className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold">{b.h}</h2>
+        {d.intro && <p className="text-lg">{d.intro}</p>}
+        {d.blocks.map((b, i) => (
+          <section key={i} className="flex flex-col gap-2">
+            {b.h && <h2 className="text-xl font-bold">{b.h}</h2>}
             {b.list && (
               <ul className="flex flex-col gap-1.5">
                 {b.list.map((li) => (
@@ -88,9 +109,17 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         <Link href="/" className="px-btn bg-white px-4 py-2 text-sticker-ink">
           ← {t.legalBack}
         </Link>
-        <Link href={`/${other}`} className="underline hover:text-pink-ink">
-          {t[other]}
-        </Link>
+        <nav className="flex gap-3">
+          {others.map((o) => (
+            <Link
+              key={o}
+              href={`/${o}`}
+              className="underline hover:text-pink-ink"
+            >
+              {t[o]}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </main>
   );

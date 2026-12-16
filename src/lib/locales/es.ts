@@ -31,6 +31,7 @@ export const es: Dict = {
   themeLight: "Claro",
   themeDark: "Oscuro",
   done: "Listo",
+  about: "Acerca de",
   terms: "Términos de uso",
   privacy: "Privacidad",
   legalBack: "Volver",
