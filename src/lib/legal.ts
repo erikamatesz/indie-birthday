@@ -1,9 +1,16 @@
+import type { Locale } from "./i18n";
+import { legalEs } from "./legal-texts/es";
+import { legalFr } from "./legal-texts/fr";
+import { legalIt } from "./legal-texts/it";
+import { legalDe } from "./legal-texts/de";
+import { legalEo } from "./legal-texts/eo";
+
 
 export type LegalDoc = "terms" | "privacy";
-type Block = { h: string; p?: string[]; list?: string[] };
-type Doc = { title: string; intro: string; blocks: Block[] };
+export type Block = { h: string; p?: string[]; list?: string[] };
+export type Doc = { title: string; intro: string; blocks: Block[] };
 
-export const LEGAL_DATE = new Date(Date.UTC(2026, 11, 15));
+export const LEGAL_DATE = new Date(Date.UTC(2026, 11, 16));
 
 /** E-mail de contato, configurado na Vercel em NEXT_PUBLIC_CONTACT_EMAIL. */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
@@ -17,7 +24,7 @@ const privacyPt: Doc = {
       h: "1. O que guardamos",
       list: [
         "Da sua conta Google: o e-mail e os dados básicos de perfil que o Google envia no login (nome e foto). Usamos só o e-mail e a identificação da conta, para você entrar.",
-        "A data do seu aniversário, se você informar, para a contagem regressiva.",
+        "O que você informa sobre si: data do aniversário (para a contagem regressiva), nome ou apelido e a cor do bolinho.",
         "Suas preferências de idioma e tema.",
         "Os aniversários que você cadastra: nome, dia, mês e, se quiser, ano, cor do cartão, relação, ideias de presente e número de WhatsApp.",
       ],
@@ -81,7 +88,7 @@ const privacyEn: Doc = {
       h: "1. What we keep",
       list: [
         "From your Google account: your email and the basic profile data Google sends at sign-in (name and photo). We only use the email and account ID so you can sign in.",
-        "Your own birthday, if you enter it, for the countdown.",
+        "What you tell us about yourself: your birthday (for the countdown), name or nickname, and cake color.",
         "Your language and theme preferences.",
         "The birthdays you add: name, day, month and, optionally, year, card color, relationship, gift ideas and WhatsApp number.",
       ],
@@ -222,7 +229,7 @@ const termsEn: Doc = {
   ],
 };
 
-export const LEGAL: Record<LegalDoc, Record<"pt" | "en", Doc>> = {
-  privacy: { pt: privacyPt, en: privacyEn },
-  terms: { pt: termsPt, en: termsEn },
+export const LEGAL: Record<LegalDoc, Record<Locale, Doc>> = {
+  privacy: { pt: privacyPt, en: privacyEn, es: legalEs.privacy, fr: legalFr.privacy, it: legalIt.privacy, de: legalDe.privacy, eo: legalEo.privacy },
+  terms: { pt: termsPt, en: termsEn, es: legalEs.terms, fr: legalFr.terms, it: legalIt.terms, de: legalDe.terms, eo: legalEo.terms },
 };

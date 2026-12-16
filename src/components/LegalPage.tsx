@@ -12,9 +12,7 @@ import { PixelCake } from "./PixelCake";
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   const locale = useLocale();
   const t = dictionaries[locale];
-  // Os textos legais existem em português e inglês; os outros idiomas leem a versão em inglês.
-  const docLocale = locale === "pt" ? "pt" : "en";
-  const d = LEGAL[doc][docLocale];
+  const d = LEGAL[doc][locale];
   const other: LegalDoc = doc === "terms" ? "privacy" : "terms";
 
   useEffect(() => {
@@ -38,11 +36,11 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
       </header>
 
       <article
-        lang={intlTag[docLocale]}
+        lang={intlTag[locale]}
         className="px-box flex flex-col gap-6 bg-surface p-5 sm:p-8"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="font-pixel text-5xl leading-none sm:text-6xl">
+          <h1 className="font-pixel text-5xl leading-none hyphens-auto [overflow-wrap:anywhere] sm:text-6xl">
             {d.title}
           </h1>
           <p className="text-sm text-ink-soft">
