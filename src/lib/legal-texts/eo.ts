@@ -29,7 +29,7 @@ export const legalEo: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "4. Kie la datumoj estas konservataj",
-        list: ["Supabase: datumbazo kaj ensaluto.", "Vercel: gastigado de la retejo.", "Google: aŭtentigo, kiam vi elektas ensaluti per Google."],
+        list: ["Supabase: datumbazo kaj ensaluto.", "Vercel: gastigado de la retejo.", "Google: aŭtentigo. Nuntempe, ensaluti per Google estas la sola maniero aliri la apon."],
         p: ["Tiuj servoj povas konservi datumojn ekster via lando, laŭ siaj propraj politikoj pri sekureco kaj privateco."],
       },
       {
@@ -69,7 +69,7 @@ export const legalEo: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "2. Via konto",
-        p: ["Vi ensalutas per Google-konto kaj respondecas pri ĉio, kio okazas en ĝi. Tenu la aliron al via Google-konto sekura."],
+        p: ["Nuntempe, Google-konto estas la sola maniero ensaluti en la apon. Vi respondecas pri ĉio, kio okazas en via konto. Tenu la aliron al via Google-konto sekura."],
       },
       {
         h: "3. Taŭga uzo",

@@ -29,7 +29,7 @@ export const legalDe: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "4. Wo die Daten gespeichert werden",
-        list: ["Supabase: Datenbank und Anmeldung.", "Vercel: Hosting der Website.", "Google: Authentifizierung, wenn du dich mit Google anmeldest."],
+        list: ["Supabase: Datenbank und Anmeldung.", "Vercel: Hosting der Website.", "Google: Authentifizierung. Derzeit ist die Anmeldung mit Google der einzige Weg in die App."],
         p: ["Diese Dienste können Daten außerhalb deines Landes speichern, gemäß ihren eigenen Sicherheits- und Datenschutzrichtlinien."],
       },
       {
@@ -69,7 +69,7 @@ export const legalDe: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "2. Dein Konto",
-        p: ["Du meldest dich mit einem Google-Konto an und bist für alles verantwortlich, was darin passiert. Schütze den Zugang zu deinem Google-Konto."],
+        p: ["Derzeit kann man sich nur mit einem Google-Konto bei der App anmelden. Du bist für alles verantwortlich, was in deinem Konto passiert. Schütze den Zugang zu deinem Google-Konto."],
       },
       {
         h: "3. Angemessene Nutzung",

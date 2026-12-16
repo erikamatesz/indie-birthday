@@ -29,7 +29,7 @@ export const legalEs: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "4. Dónde se guardan los datos",
-        list: ["Supabase: base de datos e inicio de sesión.", "Vercel: alojamiento del sitio.", "Google: autenticación, cuando eliges entrar con Google."],
+        list: ["Supabase: base de datos e inicio de sesión.", "Vercel: alojamiento del sitio.", "Google: autenticación. Por ahora, entrar con Google es la única forma de acceder a la app."],
         p: ["Estos servicios pueden guardar datos fuera de tu país, según sus propias políticas de seguridad y privacidad."],
       },
       {
@@ -69,7 +69,7 @@ export const legalEs: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "2. Tu cuenta",
-        p: ["Entras con una cuenta de Google y eres responsable de lo que pase en ella. Mantén segura tu cuenta de Google."],
+        p: ["Por ahora, la única forma de entrar en la app es con una cuenta de Google. Eres responsable de lo que pase en tu cuenta. Mantén segura tu cuenta de Google."],
       },
       {
         h: "3. Uso adecuado",

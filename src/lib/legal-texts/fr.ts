@@ -29,7 +29,7 @@ export const legalFr: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "4. Où sont stockées les données",
-        list: ["Supabase : base de données et connexion.", "Vercel : hébergement du site.", "Google : authentification, quand tu choisis de te connecter avec Google."],
+        list: ["Supabase : base de données et connexion.", "Vercel : hébergement du site.", "Google : authentification. Pour l’instant, la connexion avec Google est le seul moyen d’accéder à l’app."],
         p: ["Ces services peuvent stocker des données hors de ton pays, selon leurs propres politiques de sécurité et de confidentialité."],
       },
       {
@@ -69,7 +69,7 @@ export const legalFr: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "2. Ton compte",
-        p: ["Tu te connectes avec un compte Google et tu es responsable de ce qui s’y passe. Garde l’accès à ton compte Google en sécurité."],
+        p: ["Pour l’instant, un compte Google est le seul moyen de se connecter à l’app. Tu es responsable de ce qui se passe dans ton compte. Garde l’accès à ton compte Google en sécurité."],
       },
       {
         h: "3. Bon usage",

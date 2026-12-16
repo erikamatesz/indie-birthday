@@ -29,7 +29,7 @@ export const legalIt: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "4. Dove sono conservati i dati",
-        list: ["Supabase: database e accesso.", "Vercel: hosting del sito.", "Google: autenticazione, quando scegli di accedere con Google."],
+        list: ["Supabase: database e accesso.", "Vercel: hosting del sito.", "Google: autenticazione. Al momento, l’accesso con Google è l’unico modo per usare l’app."],
         p: ["Questi servizi possono conservare dati fuori dal tuo paese, secondo le proprie politiche di sicurezza e privacy."],
       },
       {
@@ -69,7 +69,7 @@ export const legalIt: { privacy: Doc; terms: Doc } = {
       },
       {
         h: "2. Il tuo account",
-        p: ["Accedi con un account Google e sei responsabile di ciò che vi accade. Tieni al sicuro l’accesso al tuo account Google."],
+        p: ["Al momento, l’unico modo per accedere all’app è un account Google. Sei responsabile di ciò che accade nel tuo account. Tieni al sicuro l’accesso al tuo account Google."],
       },
       {
         h: "3. Uso corretto",

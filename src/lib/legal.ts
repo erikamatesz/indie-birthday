@@ -46,7 +46,7 @@ const privacyPt: Doc = {
       list: [
         "Supabase: banco de dados e login.",
         "Vercel: hospedagem do site.",
-        "Google: autenticação, quando você escolhe entrar com Google.",
+        "Google: autenticação. No momento, entrar com Google é a única forma de acessar o app.",
       ],
       p: ["Esses serviços podem armazenar dados fora do Brasil, seguindo as próprias políticas de segurança e privacidade."],
     },
@@ -107,7 +107,7 @@ const privacyEn: Doc = {
     },
     {
       h: "4. Where data is stored",
-      list: ["Supabase: database and sign-in.", "Vercel: website hosting.", "Google: authentication, when you choose to sign in with Google."],
+      list: ["Supabase: database and sign-in.", "Vercel: website hosting.", "Google: authentication. Signing in with Google is currently the only way to access the app."],
       p: ["These services may store data outside your country, under their own security and privacy policies."],
     },
     {
@@ -152,7 +152,7 @@ const termsPt: Doc = {
     {
       h: "2. Sua conta",
       p: [
-        "Você entra com uma conta Google e é responsável pelo que acontece nela. Mantenha o acesso à sua conta Google em segurança.",
+        "No momento, o único meio de entrar no app é uma conta Google. Você é responsável pelo que acontece na sua conta. Mantenha o acesso à sua conta Google em segurança.",
       ],
     },
     {
@@ -198,7 +198,7 @@ const termsEn: Doc = {
     },
     {
       h: "2. Your account",
-      p: ["You sign in with a Google account and are responsible for what happens in it. Keep access to your Google account secure."],
+      p: ["Right now, a Google account is the only way to sign in to the app. You are responsible for what happens in your account. Keep access to your Google account secure."],
     },
     {
       h: "3. Acceptable use",
