@@ -88,6 +88,26 @@ body {
   border: 3px solid var(--line);
   box-shadow: 5px 5px 0 0 var(--shadow);
 }
+/* Card de aniversário: contorno escuro como adesivo, nos dois temas */
+.sticker {
+  border: 3px solid var(--sticker-ink);
+  box-shadow: 5px 5px 0 0 var(--shadow);
+}
+.sticker-paper {
+  background: #fff;
+}
+:root[data-theme="dark"] .sticker {
+  border-color: #0c0918;
+  box-shadow: 5px 5px 0 0 #0c0918, 0 0 0 3px rgb(255 244 224 / 0.08);
+}
+/* No escuro, as cores dos cards ficam um pouco mais suaves */
+:root[data-theme="dark"] .sticker,
+:root[data-theme="dark"] .sticker-tone {
+  filter: saturate(0.88) brightness(0.94);
+}
+:root[data-theme="dark"] .sticker-paper {
+  background: #fff4e0;
+}
 .px-btn {
   border: 3px solid var(--line);
   box-shadow: 4px 4px 0 0 var(--shadow);

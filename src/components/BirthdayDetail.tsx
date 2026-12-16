@@ -46,11 +46,11 @@ export function BirthdayDetail({ t, locale, b, onEdit, onClose }: Props) {
     <Modal onClose={onClose} labelledBy="detail-title">
       <div className="flex flex-col gap-5">
         <div
-          className="-mx-5 -mt-5 border-b-[3px] border-line px-5 pt-5 pb-4 text-sticker-ink sm:-mx-6 sm:-mt-6 sm:px-6"
+          className="sticker-tone -mx-5 -mt-5 border-b-[3px] border-line px-5 pt-5 pb-4 text-sticker-ink sm:-mx-6 sm:-mt-6 sm:px-6"
           style={{ background: `var(--${b.color})` }}
         >
           {rel && (
-            <span className="mb-2 inline-block border-2 border-sticker-ink bg-white px-2 py-0.5 text-xs font-bold tracking-wide uppercase">
+            <span className="mb-2 inline-block sticker-paper border-2 border-sticker-ink px-2 py-0.5 text-xs font-bold tracking-wide uppercase">
               {rel}
             </span>
           )}

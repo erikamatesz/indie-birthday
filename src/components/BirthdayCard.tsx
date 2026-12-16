@@ -58,7 +58,7 @@ export function BirthdayCard({
       }}
     >
       <div
-        className="px-box text-sticker-ink"
+        className="sticker text-sticker-ink"
         style={{ background: `var(--${b.color})` }}
       >
         <button
@@ -68,7 +68,7 @@ export function BirthdayCard({
           aria-label={`${b.name}${rel ? `, ${rel}` : ""}, ${b.day} ${monthShort}, ${when}${age ? `, ${age}` : ""}`}
         >
           <span
-            className={`flex shrink-0 flex-col items-center justify-center border-r-[3px] border-sticker-ink bg-white ${
+            className={`flex shrink-0 flex-col items-center justify-center sticker-paper border-r-[3px] border-sticker-ink ${
               big ? "w-28 py-5" : "w-20 py-3"
             }`}
           >
@@ -106,7 +106,7 @@ export function BirthdayCard({
             href={whatsappLink(b.whatsapp, t.congratsText(b.name))}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 border-t-[3px] border-sticker-ink bg-white px-4 py-2.5 font-bold hover:bg-sun"
+            className="flex items-center justify-center gap-2 sticker-paper border-t-[3px] border-sticker-ink px-4 py-2.5 font-bold hover:!bg-sun"
           >
             <PixelIcon name="chat" size={20} />
             {t.sendCongrats}
