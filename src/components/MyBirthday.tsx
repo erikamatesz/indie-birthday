@@ -140,14 +140,10 @@ export function MyBirthday({ t, value, name, monthNames, onSave }: Props) {
                 <h1 className="font-pixel text-7xl leading-none text-sun [text-shadow:4px_4px_0_var(--shadow)] sm:text-9xl">
                   {t.happyYou(name || undefined)}
                 </h1>
-                <p className="mt-2 font-pixel text-3xl sm:text-4xl">
-                  {t.happyYouSub}
+                <p className="mt-2 font-pixel text-[1.6rem] leading-tight sm:text-4xl">
+                  <span className="whitespace-nowrap">{t.happyYouSub}</span>
+                  {info.turns ? <span className="whitespace-nowrap text-pink-ink"> {t.youTurn(info.turns)}</span> : null}
                 </p>
-                {info.turns ? (
-                  <p className="font-pixel text-3xl text-pink-ink sm:text-4xl">
-                    {t.youTurn(info.turns)}
-                  </p>
-                ) : null}
               </>
             ) : (
               <h1 className="font-pixel leading-none">
