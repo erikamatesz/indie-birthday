@@ -2,14 +2,15 @@ import { es } from "./locales/es";
 import { fr } from "./locales/fr";
 import { it } from "./locales/it";
 import { de } from "./locales/de";
+import { eo } from "./locales/eo";
 
-export const locales = ["pt", "en", "es", "fr", "it", "de"] as const;
+export const locales = ["pt", "en", "es", "fr", "it", "de", "eo"] as const;
 export type Locale = (typeof locales)[number];
 
-export const intlTag: Record<Locale, string> = { pt: "pt-BR", en: "en", es: "es", fr: "fr", it: "it", de: "de" };
+export const intlTag: Record<Locale, string> = { pt: "pt-BR", en: "en", es: "es", fr: "fr", it: "it", de: "de", eo: "eo" };
 
 /** Nome de cada idioma escrito nele mesmo. */
-export const localeNames: Record<Locale, string> = { pt: "Português", en: "English", es: "Español", fr: "Français", it: "Italiano", de: "Deutsch" };
+export const localeNames: Record<Locale, string> = { pt: "Português", en: "English", es: "Español", fr: "Français", it: "Italiano", de: "Deutsch", eo: "Esperanto" };
 
 export const isLocale = (v: unknown): v is Locale => (locales as readonly unknown[]).includes(v);
 
@@ -228,5 +229,5 @@ const en: Dict = {
   colors: { pink: "Pink", sun: "Yellow", mint: "Green", sky: "Blue", grape: "Lilac", peach: "Peach", lime: "Lime", teal: "Teal", orange: "Orange", bubblegum: "Bubblegum", periwinkle: "Periwinkle", sand: "Sand", lemon: "Bright yellow", hotpink: "Hot pink", cobalt: "Bright blue", emerald: "Emerald", violet: "Violet", cyan: "Cyan" },
 };
 
-export const dictionaries: Record<Locale, Dict> = { pt, en, es, fr, it, de };
+export const dictionaries: Record<Locale, Dict> = { pt, en, es, fr, it, de, eo };
 export type { Dict };

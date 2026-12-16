@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { Birthday } from "@/lib/birthday";
-import { intlTag, type Dict, type Locale } from "@/lib/i18n";
+import type { Dict, Locale } from "@/lib/i18n";
 import { relationshipLabel } from "@/lib/relationships";
+import { formatDayMonth } from "@/lib/dates";
 import { formatWhatsapp, whatsappLink } from "@/lib/whatsapp";
 import { Modal } from "./Modal";
 
@@ -22,9 +23,7 @@ export function BirthdayDetail({ t, locale, b, onEdit, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
 
-  const date = new Intl.DateTimeFormat(intlTag[locale], { day: "numeric", month: "long" }).format(
-    new Date(2000, b.month - 1, b.day),
-  );
+  const date = formatDayMonth(locale, b.day, b.month);
   const when = b.days === 0 ? t.today : b.days === 1 ? t.tomorrow : t.inDays(b.days);
   const age = b.turns ? (b.days === 0 ? t.turnsToday(b.turns) : t.turns(b.turns)) : null;
   const rel = relationshipLabel(b.relationship, locale);

@@ -6,6 +6,7 @@ import { dictionaries, intlTag } from "@/lib/i18n";
 import { CONTACT_EMAIL, LEGAL, LEGAL_DATE, type LegalDoc } from "@/lib/legal";
 import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { LangSwitch } from "./LangSwitch";
+import { formatFullDate } from "@/lib/dates";
 import { PixelCake } from "./PixelCake";
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
@@ -35,7 +36,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         <div className="flex flex-col gap-2">
           <h1 className="font-pixel text-5xl leading-none sm:text-6xl">{d.title}</h1>
           <p className="text-sm text-ink-soft">
-            {t.legalUpdated} {new Intl.DateTimeFormat(intlTag[locale], { dateStyle: "long", timeZone: "UTC" }).format(LEGAL_DATE)}
+            {t.legalUpdated} {formatFullDate(locale, LEGAL_DATE, true)}
           </p>
         </div>
         <p className="text-lg">{d.intro}</p>

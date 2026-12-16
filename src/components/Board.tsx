@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "motion/react";
 import { supabase } from "@/lib/supabase";
 import { sortByNext, type Birthday } from "@/lib/birthday";
-import { intlTag, type Dict, type LangPref, type Locale } from "@/lib/i18n";
+import type { Dict, LangPref, Locale } from "@/lib/i18n";
 import { steps } from "@/lib/motion";
 import { MyBirthday } from "./MyBirthday";
 import type { DateValue } from "./DateFields";
@@ -14,6 +14,7 @@ import { BirthdayDialog, type Draft } from "./BirthdayDialog";
 import { BirthdayDetail } from "./BirthdayDetail";
 import { PrintCalendar } from "./PrintCalendar";
 import { Settings } from "./Settings";
+import { monthNames as getMonthNames } from "@/lib/dates";
 import { PixelIcon } from "./PixelIcon";
 import { setLangPref, useLangPref } from "@/lib/useLocale";
 import { setTheme, useTheme, type Theme } from "@/lib/useTheme";
@@ -86,14 +87,7 @@ export function Board({ t, locale, user }: Props) {
     return !error;
   }, []);
 
-  const months = useMemo(() => {
-    const long = new Intl.DateTimeFormat(intlTag[locale], { month: "long" });
-    const short = new Intl.DateTimeFormat(intlTag[locale], { month: "short" });
-    return Array.from({ length: 12 }, (_, i) => {
-      const d = new Date(2000, i, 1);
-      return { long: long.format(d), short: short.format(d).replace(".", "") };
-    });
-  }, [locale]);
+  const months = useMemo(() => getMonthNames(locale), [locale]);
   const monthNames = useMemo(() => months.map((m) => m.long), [months]);
 
   const save = useCallback(async (d: Draft) => {

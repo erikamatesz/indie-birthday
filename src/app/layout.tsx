@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Jersey_15, Space_Grotesk } from "next/font/google";
+import { Jersey_15, Pixelify_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 // Fonte pixel só para títulos
@@ -7,6 +7,15 @@ const jersey = Jersey_15({
   variable: "--font-jersey",
   weight: "400",
   subsets: ["latin", "latin-ext"],
+});
+
+// Reserva pixel para letras que a Jersey 15 não tem (ĝ, ĉ, ŝ, ĵ, ĥ do esperanto).
+// Só baixa quando uma dessas letras aparece, por causa do unicode-range.
+const pixelify = Pixelify_Sans({
+  variable: "--font-pixelify",
+  weight: "500",
+  subsets: ["latin-ext"],
+  preload: false,
 });
 
 // Fonte de leitura para todo o resto
@@ -27,7 +36,7 @@ const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.docu
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${jersey.variable} ${grotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${jersey.variable} ${pixelify.variable} ${grotesk.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

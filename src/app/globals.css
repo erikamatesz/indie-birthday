@@ -64,7 +64,7 @@
   --color-peach: var(--peach);
   --color-pink-ink: var(--pink-ink);
   --color-sticker-ink: #2b2340;
-  --font-pixel: var(--font-jersey);
+  --font-pixel: var(--font-jersey), var(--font-pixelify);
   --font-sans: var(--font-grotesk);
 }
 
@@ -225,7 +225,7 @@ select {
   overflow: hidden;
 }
 .pc-title {
-  font-family: var(--font-jersey), monospace;
+  font-family: var(--font-jersey), var(--font-pixelify), monospace;
   line-height: 0.9;
 }
 .pc-month {

@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { intlTag, localeNames, locales, type Dict, type LangPref, type Locale } from "@/lib/i18n";
+import {
+  intlTag,
+  localeNames,
+  locales,
+  type Dict,
+  type LangPref,
+  type Locale,
+} from "@/lib/i18n";
 import type { Theme } from "@/lib/useTheme";
 import { Modal } from "./Modal";
 import { LegalLinks } from "./LegalLinks";
@@ -20,7 +27,17 @@ type Props = {
 
 type Option<V> = { value: V; label: string; lang?: string };
 
-function Segmented<V extends string>({ name, value, options, onChange }: { name: string; value: V; options: Option<V>[]; onChange: (v: V) => void }) {
+function Segmented<V extends string>({
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  name: string;
+  value: V;
+  options: Option<V>[];
+  onChange: (v: V) => void;
+}) {
   return (
     <div role="radiogroup" aria-label={name} className="flex flex-wrap">
       {options.map((o) => (
@@ -32,7 +49,9 @@ function Segmented<V extends string>({ name, value, options, onChange }: { name:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={`-ml-[3px] border-[3px] border-line px-4 py-2 font-bold first:ml-0 ${
-            value === o.value ? "bg-ink text-paper" : "bg-surface text-ink hover:bg-sun hover:text-sticker-ink"
+            value === o.value
+              ? "bg-ink text-paper"
+              : "bg-surface text-ink hover:bg-sun hover:text-sticker-ink"
           }`}
         >
           {o.label}
@@ -42,8 +61,19 @@ function Segmented<V extends string>({ name, value, options, onChange }: { name:
   );
 }
 
-export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onDeleteAccount }: Props) {
-  const [step, setStep] = useState<"idle" | "confirm" | "busy" | "error">("idle");
+export function Settings({
+  t,
+  locale,
+  lang,
+  theme,
+  onLang,
+  onTheme,
+  onClose,
+  onDeleteAccount,
+}: Props) {
+  const [step, setStep] = useState<"idle" | "confirm" | "busy" | "error">(
+    "idle",
+  );
 
   async function del() {
     if (step === "idle" || step === "error") return setStep("confirm");
@@ -65,7 +95,11 @@ export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onD
 
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-bold">{t.language}</h3>
-          <div role="radiogroup" aria-label={t.language} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div
+            role="radiogroup"
+            aria-label={t.language}
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+          >
             {(["auto", ...locales] as LangPref[]).map((l) => {
               const on = lang === l;
               return (
@@ -80,13 +114,14 @@ export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onD
                     l === "auto" ? "col-span-2 sm:col-span-3" : ""
                   } ${on ? "bg-ink text-paper" : "bg-surface text-ink hover:bg-sun hover:text-sticker-ink"}`}
                 >
-                  <span className={`w-8 shrink-0 border-2 border-current text-center text-[0.7rem] font-bold uppercase`}>
-                    {l === "auto" ? "★" : l}
-                  </span>
                   <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="font-bold">{l === "auto" ? t.langAuto : localeNames[l]}</span>
+                    <span className="font-bold">
+                      {l === "auto" ? t.langAuto : localeNames[l]}
+                    </span>
                     {l === "auto" && (
-                      <span className={`text-xs ${on ? "opacity-80" : "text-ink-soft"}`}>
+                      <span
+                        className={`text-xs ${on ? "opacity-80" : "text-ink-soft"}`}
+                      >
                         {t.langAutoHint} {on && `(${localeNames[locale]})`}
                       </span>
                     )}
@@ -112,7 +147,9 @@ export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onD
 
         <section className="flex flex-col gap-2 border-t-[3px] border-dashed border-line pt-4">
           <h3 className="text-sm font-bold">{t.account}</h3>
-          <p className="text-sm text-ink-soft">{step === "confirm" ? t.deleteAccountConfirm : t.deleteAccountHint}</p>
+          <p className="text-sm text-ink-soft">
+            {step === "confirm" ? t.deleteAccountConfirm : t.deleteAccountHint}
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -120,10 +157,18 @@ export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onD
               disabled={step === "busy"}
               className={`px-btn px-4 py-2 font-bold ${step === "confirm" || step === "busy" ? "bg-pink-ink text-white" : "bg-surface text-pink-ink"}`}
             >
-              {step === "busy" ? t.deleting : step === "confirm" ? t.deleteAccountYes : t.deleteAccount}
+              {step === "busy"
+                ? t.deleting
+                : step === "confirm"
+                  ? t.deleteAccountYes
+                  : t.deleteAccount}
             </button>
             {step === "confirm" && (
-              <button type="button" onClick={() => setStep("idle")} className="px-btn bg-surface px-4 py-2 font-bold text-ink">
+              <button
+                type="button"
+                onClick={() => setStep("idle")}
+                className="px-btn bg-surface px-4 py-2 font-bold text-ink"
+              >
                 {t.cancel}
               </button>
             )}
@@ -136,7 +181,11 @@ export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onD
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={onClose} className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-btn bg-mint px-5 py-2 text-lg font-bold text-sticker-ink"
+          >
             {t.done}
           </button>
           <LegalLinks t={t} />
