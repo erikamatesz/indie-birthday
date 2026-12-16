@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { intlTag, localeNames, locales, type Dict, type LangPref } from "@/lib/i18n";
+import { intlTag, localeNames, locales, type Dict, type LangPref, type Locale } from "@/lib/i18n";
 import type { Theme } from "@/lib/useTheme";
 import { Modal } from "./Modal";
 import { LegalLinks } from "./LegalLinks";
 
 type Props = {
   t: Dict;
+  /** Idioma em uso agora (no automático, o que foi detectado). */
+  locale: Locale;
   lang: LangPref;
   theme: Theme;
   onLang: (l: LangPref) => void;
@@ -40,7 +42,7 @@ function Segmented<V extends string>({ name, value, options, onChange }: { name:
   );
 }
 
-export function Settings({ t, lang, theme, onLang, onTheme, onClose, onDeleteAccount }: Props) {
+export function Settings({ t, locale, lang, theme, onLang, onTheme, onClose, onDeleteAccount }: Props) {
   const [step, setStep] = useState<"idle" | "confirm" | "busy" | "error">("idle");
 
   async function del() {
@@ -63,16 +65,36 @@ export function Settings({ t, lang, theme, onLang, onTheme, onClose, onDeleteAcc
 
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-bold">{t.language}</h3>
-          <Segmented<LangPref>
-            name={t.language}
-            value={lang}
-            onChange={onLang}
-            options={[
-              { value: "auto", label: t.langAuto },
-              ...locales.map((l) => ({ value: l, label: localeNames[l], lang: intlTag[l] })),
-            ]}
-          />
-          {lang === "auto" && <p className="text-sm text-ink-soft">{t.langAutoHint}</p>}
+          <div role="radiogroup" aria-label={t.language} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {(["auto", ...locales] as LangPref[]).map((l) => {
+              const on = lang === l;
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  lang={l === "auto" ? undefined : intlTag[l]}
+                  onClick={() => onLang(l)}
+                  className={`flex items-center gap-2 border-[3px] border-line px-3 py-2 text-left ${
+                    l === "auto" ? "col-span-2 sm:col-span-3" : ""
+                  } ${on ? "bg-ink text-paper" : "bg-surface text-ink hover:bg-sun hover:text-sticker-ink"}`}
+                >
+                  <span className={`w-8 shrink-0 border-2 border-current text-center text-[0.7rem] font-bold uppercase`}>
+                    {l === "auto" ? "★" : l}
+                  </span>
+                  <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="font-bold">{l === "auto" ? t.langAuto : localeNames[l]}</span>
+                    {l === "auto" && (
+                      <span className={`text-xs ${on ? "opacity-80" : "text-ink-soft"}`}>
+                        {t.langAutoHint} {on && `(${localeNames[locale]})`}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         <section className="flex flex-col gap-2">

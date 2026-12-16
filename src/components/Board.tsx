@@ -266,6 +266,7 @@ export function Board({ t, locale, user }: Props) {
           <Settings
             key="settings"
             t={t}
+            locale={locale}
             lang={langPref}
             theme={theme}
             onLang={(lang) => saveSettings({ lang })}
