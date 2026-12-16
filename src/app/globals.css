@@ -97,8 +97,9 @@ body {
   background: #fff;
 }
 :root[data-theme="dark"] .sticker {
-  border-color: #0c0918;
-  box-shadow: 5px 5px 0 0 #0c0918, 0 0 0 3px rgb(255 244 224 / 0.08);
+  /* Igual ao botão Adicionar: contorno creme por fora e sombra colorida */
+  border-color: #2b2340;
+  box-shadow: 0 0 0 3px #fff4e0, 5px 5px 0 3px var(--pink);
 }
 /* No escuro, as cores dos cards ficam um pouco mais suaves */
 :root[data-theme="dark"] .sticker,
