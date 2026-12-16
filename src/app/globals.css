@@ -90,7 +90,7 @@ body {
 }
 /* Card de aniversário: contorno escuro como adesivo, nos dois temas */
 .sticker {
-  border: 3px solid var(--sticker-ink);
+  border: 3px solid var(--color-sticker-ink);
   box-shadow: 5px 5px 0 0 var(--shadow);
 }
 .sticker-paper {
