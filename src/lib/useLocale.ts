@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { detectLocale, intlTag, type LangPref, type Locale } from "./i18n";
+import { detectLocale, intlTag, isLocale, type LangPref, type Locale } from "./i18n";
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {
@@ -11,7 +11,7 @@ const subscribe = (cb: () => void) => {
 
 function readPref(): LangPref {
   const v = document.cookie.match(/(?:^|; )lang=(\w+)/)?.[1];
-  return v === "pt" || v === "en" ? v : "auto";
+  return isLocale(v) ? v : "auto";
 }
 
 function readLocale(): Locale {

@@ -1,7 +1,17 @@
-export const locales = ["pt", "en"] as const;
+import { es } from "./locales/es";
+import { fr } from "./locales/fr";
+import { it } from "./locales/it";
+import { de } from "./locales/de";
+
+export const locales = ["pt", "en", "es", "fr", "it", "de"] as const;
 export type Locale = (typeof locales)[number];
 
-export const intlTag: Record<Locale, string> = { pt: "pt-BR", en: "en" };
+export const intlTag: Record<Locale, string> = { pt: "pt-BR", en: "en", es: "es", fr: "fr", it: "it", de: "de" };
+
+/** Nome de cada idioma escrito nele mesmo. */
+export const localeNames: Record<Locale, string> = { pt: "Português", en: "English", es: "Español", fr: "Français", it: "Italiano", de: "Deutsch" };
+
+export const isLocale = (v: unknown): v is Locale => (locales as readonly unknown[]).includes(v);
 
 export type LangPref = Locale | "auto";
 
@@ -9,7 +19,7 @@ export type LangPref = Locale | "auto";
 export function detectLocale(languages: readonly string[]): Locale {
   for (const l of languages) {
     const base = l.toLowerCase().slice(0, 2);
-    if (base === "pt" || base === "en") return base;
+    if (isLocale(base)) return base;
   }
   return "en";
 }
@@ -23,14 +33,17 @@ const pt = {
   logout: "Sair",
   add: "Adicionar",
   upcoming: "Próximos",
-  todayTitle: (n: number): string => (n === 1 ? "Aniversário hoje" : "Aniversários hoje"),
+  todayTitle: (n: number): string => (n === 1 ? "Aniversariante do dia" : "Aniversariantes do dia"),
   turnsToday: (n: number) => `faz ${n} hoje`,
   askTitle: "Quando é o seu aniversário?",
   askHint: "Vamos contar os dias pra você.",
-  countLead: (n: number): string => (n === 1 ? "Falta" : "Faltam"),
+  countLead: (n: number, name?: string): string => (name ? `${name}, ${n === 1 ? "falta" : "faltam"}` : n === 1 ? "Falta" : "Faltam"),
   countTail: (n: number): string => (n === 1 ? "dia pro seu aniversário" : "dias pro seu aniversário"),
-  happyYou: "Parabéns!",
-  happyYouSub: "Hoje é o seu dia.",
+  happyYou: (name?: string): string => (name ? `Parabéns, ${name}!` : "Parabéns!"),
+  happyYouSub: "Hoje é o seu dia!",
+  youTurn: (n: number): string => (n === 1 ? "Você faz 1 ano!" : `Você faz ${n} anos!`),
+  yourName: "Seu nome",
+  yourNamePlaceholder: "Nome ou apelido",
   changeDate: "Alterar minha data",
   theme: "Trocar tema",
   settings: "Configurações",
@@ -54,7 +67,7 @@ const pt = {
   deleting: "Excluindo...",
   optional: "Opcional",
   relationship: "Relação",
-  relationshipNone: "Escolher...",
+  relationshipNone: "Digite ou escolha...",
   gifts: "Ideias de presente",
   giftsPlaceholder: "Livros, café especial, plantas...",
   whatsapp: "WhatsApp",
@@ -127,10 +140,13 @@ const en: Dict = {
   turnsToday: (n: number) => `turns ${n} today`,
   askTitle: "When is your birthday?",
   askHint: "We'll count the days for you.",
-  countLead: (): string => "",
+  countLead: (_n: number, name?: string): string => (name ? `${name},` : ""),
   countTail: (n: number) => (n === 1 ? "day until your birthday" : "days until your birthday"),
-  happyYou: "Happy birthday!",
-  happyYouSub: "Today is your day.",
+  happyYou: (name?: string): string => (name ? `Happy birthday, ${name}!` : "Happy birthday!"),
+  happyYouSub: "Today is your day!",
+  youTurn: (n: number): string => `You turn ${n} today!`,
+  yourName: "Your name",
+  yourNamePlaceholder: "What should we call you?",
   changeDate: "Change my date",
   theme: "Toggle theme",
   settings: "Settings",
@@ -154,7 +170,7 @@ const en: Dict = {
   deleting: "Deleting...",
   optional: "Optional",
   relationship: "Relationship",
-  relationshipNone: "Choose...",
+  relationshipNone: "Type or choose...",
   gifts: "Gift ideas",
   giftsPlaceholder: "Books, specialty coffee, plants...",
   whatsapp: "WhatsApp",
@@ -212,5 +228,5 @@ const en: Dict = {
   colors: { pink: "Pink", sun: "Yellow", mint: "Green", sky: "Blue", grape: "Lilac", peach: "Peach", lime: "Lime", teal: "Teal", orange: "Orange", bubblegum: "Bubblegum", periwinkle: "Periwinkle", sand: "Sand", lemon: "Bright yellow", hotpink: "Hot pink", cobalt: "Bright blue", emerald: "Emerald", violet: "Violet", cyan: "Cyan" },
 };
 
-export const dictionaries: Record<Locale, Dict> = { pt, en };
+export const dictionaries: Record<Locale, Dict> = { pt, en, es, fr, it, de };
 export type { Dict };

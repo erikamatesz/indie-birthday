@@ -1,10 +1,9 @@
-import type { Locale } from "./i18n";
 
 export type LegalDoc = "terms" | "privacy";
 type Block = { h: string; p?: string[]; list?: string[] };
 type Doc = { title: string; intro: string; blocks: Block[] };
 
-export const LEGAL_UPDATED = { pt: "15 de dezembro de 2026", en: "December 15, 2026" } as const;
+export const LEGAL_DATE = new Date(Date.UTC(2026, 11, 15));
 
 /** E-mail de contato, configurado na Vercel em NEXT_PUBLIC_CONTACT_EMAIL. */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || null;
@@ -223,7 +222,7 @@ const termsEn: Doc = {
   ],
 };
 
-export const LEGAL: Record<LegalDoc, Record<Locale, Doc>> = {
+export const LEGAL: Record<LegalDoc, Record<"pt" | "en", Doc>> = {
   privacy: { pt: privacyPt, en: privacyEn },
   terms: { pt: termsPt, en: termsEn },
 };

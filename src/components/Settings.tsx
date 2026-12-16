@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Dict, LangPref } from "@/lib/i18n";
+import { intlTag, localeNames, locales, type Dict, type LangPref } from "@/lib/i18n";
 import type { Theme } from "@/lib/useTheme";
 import { Modal } from "./Modal";
 import { LegalLinks } from "./LegalLinks";
@@ -69,8 +69,7 @@ export function Settings({ t, lang, theme, onLang, onTheme, onClose, onDeleteAcc
             onChange={onLang}
             options={[
               { value: "auto", label: t.langAuto },
-              { value: "pt", label: "Português", lang: "pt-BR" },
-              { value: "en", label: "English", lang: "en" },
+              ...locales.map((l) => ({ value: l, label: localeNames[l], lang: intlTag[l] })),
             ]}
           />
           {lang === "auto" && <p className="text-sm text-ink-soft">{t.langAutoHint}</p>}

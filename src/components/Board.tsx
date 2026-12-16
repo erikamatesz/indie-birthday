@@ -14,15 +14,13 @@ import { BirthdayDialog, type Draft } from "./BirthdayDialog";
 import { BirthdayDetail } from "./BirthdayDetail";
 import { PrintCalendar } from "./PrintCalendar";
 import { Settings } from "./Settings";
+import { PixelIcon } from "./PixelIcon";
 import { setLangPref, useLangPref } from "@/lib/useLocale";
 import { setTheme, useTheme, type Theme } from "@/lib/useTheme";
 import { fireConfetti } from "./Confetti";
 
 type Props = { t: Dict; locale: Locale; user: User };
 type UserSettings = { lang?: LangPref; theme?: Theme };
-
-const GEAR = ["..x.x..", ".xxxxx.", "xxx.xxx", "xx...xx", "xxx.xxx", ".xxxxx.", "..x.x.."];
-const PRINTER = [".xxxxx.", ".x...x.", "xxxxxxx", "x.....x", "xxxxxxx", ".x...x.", ".xxxxx."];
 
 const COLUMNS = "id,name,day,month,year,color,relationship,gifts,whatsapp";
 
@@ -49,7 +47,9 @@ export function Board({ t, locale, user }: Props) {
     (patch: UserSettings) => {
       if (patch.lang) setLangPref(patch.lang);
       if (patch.theme) setTheme(patch.theme);
-      supabase().auth.updateUser({ data: { settings: { lang: langPref, theme, ...patch } } });
+      supabase().auth.updateUser({
+        data: { settings: { lang: langPref, theme, ...patch } },
+      });
     },
     [langPref, theme],
   );
@@ -68,10 +68,21 @@ export function Board({ t, locale, user }: Props) {
   const sorted = useMemo(() => sortByNext(list), [list]);
   const today = sorted.filter((b) => b.days === 0);
   const upcoming = sorted.filter((b) => b.days > 0);
-  const myBirthday = (user.user_metadata?.birthday as DateValue | undefined) ?? null;
+  const myBirthday =
+    (user.user_metadata?.birthday as DateValue | undefined) ?? null;
+  // Nome salvo pela pessoa; enquanto não salvar, usa o primeiro nome da conta Google. Vazio = sem nome.
+  const meta = user.user_metadata ?? {};
+  const myName: string =
+    typeof meta.nickname === "string"
+      ? meta.nickname
+      : (String(meta.full_name ?? meta.name ?? "")
+          .trim()
+          .split(/\s+/)[0] ?? "");
 
-  const saveMine = useCallback(async (v: DateValue) => {
-    const { error } = await supabase().auth.updateUser({ data: { birthday: v } });
+  const saveMine = useCallback(async (v: DateValue, nickname: string) => {
+    const { error } = await supabase().auth.updateUser({
+      data: { birthday: v, nickname },
+    });
     return !error;
   }, []);
 
@@ -102,7 +113,9 @@ export function Board({ t, locale, user }: Props) {
       : await db.insert(row).select(COLUMNS).single();
     if (error || !data) return false;
     const saved = data as Birthday;
-    setList((l) => (d.id ? l.map((b) => (b.id === saved.id ? saved : b)) : [...l, saved]));
+    setList((l) =>
+      d.id ? l.map((b) => (b.id === saved.id ? saved : b)) : [...l, saved],
+    );
     setDraft(null);
     if (d.id) setViewing(saved.id); // volta para a ficha depois de editar
     fireConfetti();
@@ -148,26 +161,18 @@ export function Board({ t, locale, user }: Props) {
             onClick={() => setPrinting(true)}
             aria-label={t.printOpen}
             title={t.printOpen}
-            className="grid size-9 place-items-center border-[3px] border-line bg-surface hover:bg-sun hover:text-sticker-ink"
+            className="px-btn grid size-10 place-items-center bg-surface text-ink"
           >
-            <svg viewBox="0 0 7 7" width={16} height={16} className="pixelated" aria-hidden="true">
-              {PRINTER.flatMap((row, y) =>
-                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
-              )}
-            </svg>
+            <PixelIcon name="printer" />
           </button>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t.settings}
             title={t.settings}
-            className="grid size-9 place-items-center border-[3px] border-line bg-surface hover:bg-sun hover:text-sticker-ink"
+            className="px-btn grid size-10 place-items-center bg-surface text-ink"
           >
-            <svg viewBox="0 0 7 7" width={16} height={16} className="pixelated" aria-hidden="true">
-              {GEAR.flatMap((row, y) =>
-                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
-              )}
-            </svg>
+            <PixelIcon name="gear" />
           </button>
           <button
             type="button"
@@ -179,7 +184,13 @@ export function Board({ t, locale, user }: Props) {
         </div>
       </header>
 
-      <MyBirthday t={t} value={myBirthday} monthNames={monthNames} onSave={saveMine} />
+      <MyBirthday
+        t={t}
+        value={myBirthday}
+        name={myName}
+        monthNames={monthNames}
+        onSave={saveMine}
+      />
 
       {loaded && list.length === 0 && (
         <div className="py-6">
@@ -191,13 +202,25 @@ export function Board({ t, locale, user }: Props) {
       {today.length > 0 && (
         <section className="py-6">
           <h2 className="mb-5 flex items-center gap-3 font-pixel text-4xl sm:text-5xl">
-            <span className="inline-block size-4 shrink-0 bg-pink" aria-hidden="true" />
+            <span
+              className="inline-block size-4 shrink-0 bg-pink"
+              aria-hidden="true"
+            />
             {t.todayTitle(today.length)}
           </h2>
           <ul className="grid gap-6 md:grid-cols-2">
             <AnimatePresence mode="popLayout">
               {today.map((b, i) => (
-                <BirthdayCard key={b.id} big b={b} t={t} locale={locale} index={i} monthShort={months[b.month - 1].short} onOpen={() => setViewing(b.id)} />
+                <BirthdayCard
+                  key={b.id}
+                  big
+                  b={b}
+                  t={t}
+                  locale={locale}
+                  index={i}
+                  monthShort={months[b.month - 1].short}
+                  onOpen={() => setViewing(b.id)}
+                />
               ))}
             </AnimatePresence>
           </ul>
@@ -210,7 +233,15 @@ export function Board({ t, locale, user }: Props) {
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {upcoming.map((b, i) => (
-                <BirthdayCard key={b.id} b={b} t={t} locale={locale} index={i} monthShort={months[b.month - 1].short} onOpen={() => setViewing(b.id)} />
+                <BirthdayCard
+                  key={b.id}
+                  b={b}
+                  t={t}
+                  locale={locale}
+                  index={i}
+                  monthShort={months[b.month - 1].short}
+                  onOpen={() => setViewing(b.id)}
+                />
               ))}
             </AnimatePresence>
           </ul>
@@ -224,11 +255,7 @@ export function Board({ t, locale, user }: Props) {
             onClick={() => setPrinting(true)}
             className="px-btn flex items-center gap-3 bg-surface px-5 py-3 text-lg font-bold text-ink"
           >
-            <svg viewBox="0 0 7 7" width={18} height={18} className="pixelated" aria-hidden="true">
-              {PRINTER.flatMap((row, y) =>
-                [...row].map((c, x) => (c === "x" ? <rect key={`${x}${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)),
-              )}
-            </svg>
+            <PixelIcon name="printer" />
             {t.printOpen}
           </button>
         </div>
@@ -253,7 +280,15 @@ export function Board({ t, locale, user }: Props) {
         )}
       </AnimatePresence>
 
-      {printing && <PrintCalendar t={t} locale={locale} list={list} mine={myBirthday} onClose={() => setPrinting(false)} />}
+      {printing && (
+        <PrintCalendar
+          t={t}
+          locale={locale}
+          list={list}
+          mine={myBirthday}
+          onClose={() => setPrinting(false)}
+        />
+      )}
 
       <motion.div
         initial={{ scale: 0 }}
@@ -261,8 +296,15 @@ export function Board({ t, locale, user }: Props) {
         transition={{ delay: 0.5, duration: 0.3, ease: steps(4) }}
         className="fixed right-5 bottom-5 z-20 sm:right-8 sm:bottom-8"
       >
-        <button type="button" onClick={openNew} className="add-btn flex items-center gap-3 py-2.5 pr-5 pl-2.5 text-lg font-bold">
-          <span aria-hidden="true" className="grid size-8 place-items-center border-[3px] border-[#2b2340] bg-pink">
+        <button
+          type="button"
+          onClick={openNew}
+          className="add-btn flex items-center gap-3 py-2.5 pr-5 pl-2.5 text-lg font-bold"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center border-[3px] border-[#2b2340] bg-pink"
+          >
             <svg viewBox="0 0 5 5" width={14} height={14} className="pixelated">
               <rect x={2} y={0} width={1} height={5} fill="#2b2340" />
               <rect x={0} y={2} width={5} height={1} fill="#2b2340" />
@@ -281,9 +323,29 @@ export function Board({ t, locale, user }: Props) {
             b={viewed}
             onClose={closeView}
             onEdit={() => {
-              const { id, name, day, month, year, color, relationship, gifts, whatsapp } = viewed;
+              const {
+                id,
+                name,
+                day,
+                month,
+                year,
+                color,
+                relationship,
+                gifts,
+                whatsapp,
+              } = viewed;
               setViewing(null);
-              setDraft({ id, name, day, month, year, color, relationship, gifts, whatsapp });
+              setDraft({
+                id,
+                name,
+                day,
+                month,
+                year,
+                color,
+                relationship,
+                gifts,
+                whatsapp,
+              });
             }}
           />
         )}

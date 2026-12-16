@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { dictionaries } from "@/lib/i18n";
-import { CONTACT_EMAIL, LEGAL, LEGAL_UPDATED, type LegalDoc } from "@/lib/legal";
+import { dictionaries, intlTag } from "@/lib/i18n";
+import { CONTACT_EMAIL, LEGAL, LEGAL_DATE, type LegalDoc } from "@/lib/legal";
 import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { LangSwitch } from "./LangSwitch";
 import { PixelCake } from "./PixelCake";
@@ -11,7 +11,9 @@ import { PixelCake } from "./PixelCake";
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   const locale = useLocale();
   const t = dictionaries[locale];
-  const d = LEGAL[doc][locale];
+  // Os textos legais existem em português e inglês; os outros idiomas leem a versão em inglês.
+  const docLocale = locale === "pt" ? "pt" : "en";
+  const d = LEGAL[doc][docLocale];
   const other: LegalDoc = doc === "terms" ? "privacy" : "terms";
 
   useEffect(() => {
@@ -29,11 +31,11 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         <LangSwitch locale={locale} onChange={setLangPref} />
       </header>
 
-      <article className="px-box flex flex-col gap-6 bg-surface p-5 sm:p-8">
+      <article lang={intlTag[docLocale]} className="px-box flex flex-col gap-6 bg-surface p-5 sm:p-8">
         <div className="flex flex-col gap-2">
           <h1 className="font-pixel text-5xl leading-none sm:text-6xl">{d.title}</h1>
           <p className="text-sm text-ink-soft">
-            {t.legalUpdated} {LEGAL_UPDATED[locale]}
+            {t.legalUpdated} {new Intl.DateTimeFormat(intlTag[locale], { dateStyle: "long", timeZone: "UTC" }).format(LEGAL_DATE)}
           </p>
         </div>
         <p className="text-lg">{d.intro}</p>

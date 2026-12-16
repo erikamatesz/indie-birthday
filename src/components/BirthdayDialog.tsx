@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { colorKeys, type Birthday, type ColorKey } from "@/lib/birthday";
-import { normalizeRelationship, relationshipGroups } from "@/lib/relationships";
+import { normalizeRelationship } from "@/lib/relationships";
+import { RelationshipField } from "./RelationshipField";
 import { formatWhatsapp, normalizeWhatsapp } from "@/lib/whatsapp";
 import type { Dict, Locale } from "@/lib/i18n";
 import { DateFields, isValidDate } from "./DateFields";
@@ -120,25 +121,12 @@ export function BirthdayDialog({ t, locale, initial, monthNames, onSave, onDelet
           <span className="h-[3px] flex-1 bg-[repeating-linear-gradient(90deg,var(--ink-soft)_0_6px,transparent_6px_12px)]" />
         </div>
 
-        <label className="flex flex-col gap-1">
-          <span className={label}>{t.relationship}</span>
-          <select
-            value={d.relationship ?? ""}
-            onChange={(e) => setD({ ...d, relationship: e.target.value || null })}
-            className={field}
-          >
-            <option value="">{t.relationshipNone}</option>
-            {relationshipGroups.map((g) => (
-              <optgroup key={g.pt} label={g[locale]}>
-                {g.items.map((it) => (
-                  <option key={it.key} value={it.key}>
-                    {it[locale]}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="relationship" className={label}>
+            {t.relationship}
+          </label>
+          <RelationshipField id="relationship" t={t} locale={locale} value={d.relationship} onChange={(relationship) => setD({ ...d, relationship })} />
+        </div>
 
         <label className="flex flex-col gap-1">
           <span className={label}>{t.gifts}</span>
