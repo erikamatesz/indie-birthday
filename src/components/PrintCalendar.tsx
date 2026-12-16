@@ -6,6 +6,7 @@ import { daysInMonth, type Birthday } from "@/lib/birthday";
 import type { Dict, Locale } from "@/lib/i18n";
 import { relationshipLabel } from "@/lib/relationships";
 import { formatFullDate, monthNames, weekdayInitials } from "@/lib/dates";
+import { lockScroll } from "@/lib/scrollLock";
 import { PixelCake } from "./PixelCake";
 import type { DateValue } from "./DateFields";
 
@@ -63,13 +64,10 @@ export function PrintCalendar({ t, locale, list, mine, onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  useEffect(() => lockScroll(), []);
 
   const months = useMemo(() => monthNames(locale).map((m) => m.long), [locale]);
 

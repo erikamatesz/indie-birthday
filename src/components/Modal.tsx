@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
 import { steps } from "@/lib/motion";
+import { lockScroll } from "@/lib/scrollLock";
 
 type Props = {
   onClose: () => void;
@@ -15,13 +16,10 @@ export function Modal({ onClose, labelledBy, children }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  useEffect(() => lockScroll(), []);
 
   return (
     <motion.div
