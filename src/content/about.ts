@@ -98,3 +98,21 @@ export const ABOUT: Partial<Record<Locale, Partial<Doc>>> = {
     ],
   },
 };
+
+/** Convite para contato, mostrado acima do e-mail no fim da página Sobre. */
+export const ABOUT_CONTACT: Record<Locale, string> = {
+  pt: "Quer trocar uma ideia? Me manda um e-mail ;)",
+  en: "Want to chat? Send me an email ;)",
+  es: "¿Quieres charlar? Mándame un correo ;)",
+  fr: "Envie d’échanger ? Écris-moi un e-mail ;)",
+  it: "Vuoi fare due chiacchiere? Mandami un’e-mail ;)",
+  de: "Lust auf einen Austausch? Schreib mir eine E-Mail ;)",
+  eo: "Ĉu vi volas babili? Sendu al mi retmesaĝon ;)",
+};
+
+/**
+ * E-mail da página Sobre, em base64 para não ficar legível no código da página
+ * (robôs que coletam e-mails procuram o texto "nome@dominio"). Ele aparece
+ * desenhado como imagem, e o botão ao lado copia o endereço.
+ */
+export const ABOUT_EMAIL_B64 = "ZXJpa2FjbWJAZ21haWwuY29t";

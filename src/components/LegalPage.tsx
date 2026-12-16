@@ -10,7 +10,8 @@ import {
   type Doc,
   type LegalDoc,
 } from "@/lib/legal";
-import { ABOUT } from "@/content/about";
+import { ABOUT, ABOUT_CONTACT, ABOUT_EMAIL_B64 } from "@/content/about";
+import { EmailCard } from "./EmailCard";
 import { setLangPref, syncHtmlLang, useLocale } from "@/lib/useLocale";
 import { LangSwitch } from "./LangSwitch";
 import { formatFullDate } from "@/lib/dates";
@@ -92,7 +93,13 @@ export function LegalPage({ doc }: { doc: TextDoc }) {
             ))}
           </section>
         ))}
-        {CONTACT_EMAIL && (
+        {doc === "about" && (
+          <section className="flex flex-col gap-3 border-t-[3px] border-dashed border-line pt-5">
+            <p className="text-lg font-bold">{ABOUT_CONTACT[locale]}</p>
+            <EmailCard t={t} encoded={ABOUT_EMAIL_B64} />
+          </section>
+        )}
+        {doc !== "about" && CONTACT_EMAIL && (
           <p className="border-t-[3px] border-dashed border-line pt-4">
             {t.legalContact}{" "}
             <a
