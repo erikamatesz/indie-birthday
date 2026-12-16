@@ -57,3 +57,12 @@ Abra http://localhost:3000.
 - `src/components/PixelCake.tsx`: o bolo em pixel art, desenhado a partir de um mapa de caracteres.
 - `src/lib/i18n.ts`: todos os textos em PT e EN.
 - `src/lib/birthday.ts`: cálculo do próximo aniversário (29/02 vira 28/02 em anos não bissextos).
+
+## PWA
+
+O app pode ser instalado na tela de início (Android, iPhone/iPad e computador).
+
+- `src/app/manifest.ts`: manifesto (`/manifest.webmanifest`).
+- `public/sw.js`: service worker mínimo. Não guarda dados pessoais, só a página `offline.html` e o ícone. Só é registrado em produção.
+- `public/icons/`: ícones gerados por `python3 brand/make_icons.py`.
+- `/install`: página com o passo a passo ilustrado. No Chrome/Edge mostra o botão "Instalar agora".

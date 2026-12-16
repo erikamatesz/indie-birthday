@@ -116,7 +116,10 @@ export function LegalPage({ doc }: { doc: TextDoc }) {
         <Link href="/" className="px-btn bg-white px-4 py-2 text-sticker-ink">
           ← {t.legalBack}
         </Link>
-        <nav className="flex gap-3">
+        <nav className="flex flex-wrap gap-3">
+          <Link href="/install" className="underline hover:text-pink-ink">
+            {t.installNav}
+          </Link>
           {others.map((o) => (
             <Link
               key={o}

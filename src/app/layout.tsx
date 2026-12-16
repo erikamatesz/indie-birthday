@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Jersey_15, Pixelify_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { RegisterSW } from "@/components/RegisterSW";
 
 // Fonte pixel só para títulos
 const jersey = Jersey_15({
@@ -27,6 +28,10 @@ const grotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Indie Birthday",
   description: "Um caderninho de aniversários em pixel art. / A tiny pixel art birthday notebook.",
+  applicationName: "Indie Birthday",
+  // Tela de início do iPhone: ícone próprio e abertura em tela cheia.
+  appleWebApp: { capable: true, title: "Indie Birthday", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#fff8ec" };
@@ -40,7 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <RegisterSW />
+      </body>
     </html>
   );
 }

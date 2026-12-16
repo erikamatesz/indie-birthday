@@ -186,6 +186,12 @@ select {
   animation-delay: 0.25s;
 }
 
+/* Destaque piscante dos passos na página de instalação */
+@keyframes hl {
+  50% {
+    outline-color: transparent;
+  }
+}
 @keyframes blink {
   50% {
     opacity: 0;

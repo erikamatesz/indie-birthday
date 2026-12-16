@@ -32,6 +32,7 @@ export const eo: Dict = {
   themeDark: "Malhela",
   done: "Preta",
   about: "Pri",
+  installNav: "Instali apon",
   copy: "Kopii",
   copied: "Kopiita!",
   copyEmail: "Kopii retadreson",

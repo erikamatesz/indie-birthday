@@ -32,6 +32,7 @@ export const es: Dict = {
   themeDark: "Oscuro",
   done: "Listo",
   about: "Acerca de",
+  installNav: "Instalar app",
   copy: "Copiar",
   copied: "¡Copiado!",
   copyEmail: "Copiar correo",
